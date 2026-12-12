@@ -1,0 +1,275 @@
+{
+  "version": 1,
+  "name": "PRESET/ENVELOPE",
+  "bpm": 120,
+  "steps": 16,
+  "grid": {
+    "A": [
+      {
+        "col": 0,
+        "volume": 15,
+        "note": "A5"
+      },
+      {
+        "col": 1,
+        "volume": 15,
+        "note": "B5"
+      },
+      {
+        "col": 2,
+        "volume": 15,
+        "note": "B5"
+      },
+      {
+        "col": 3,
+        "volume": 15,
+        "note": "C6"
+      },
+      {
+        "col": 4,
+        "volume": 15,
+        "note": "C6"
+      },
+      {
+        "col": 5,
+        "volume": 15,
+        "note": "C6"
+      },
+      {
+        "col": 6,
+        "volume": 15,
+        "note": "C6"
+      },
+      {
+        "col": 7,
+        "volume": 15,
+        "note": "C6"
+      },
+      {
+        "col": 8,
+        "volume": 15,
+        "note": "C6"
+      },
+      {
+        "col": 9,
+        "volume": 15,
+        "note": "C6"
+      },
+      {
+        "col": 10,
+        "volume": 15,
+        "note": "F5"
+      },
+      {
+        "col": 11,
+        "volume": 15,
+        "note": "F5"
+      },
+      {
+        "col": 12,
+        "volume": 15,
+        "note": "F5"
+      },
+      {
+        "col": 13,
+        "volume": 15,
+        "note": "E5"
+      },
+      {
+        "col": 14,
+        "volume": 15,
+        "note": "A5"
+      },
+      {
+        "col": 15,
+        "volume": 15,
+        "note": "A5"
+      }
+    ],
+    "B": [
+      {
+        "col": 0,
+        "volume": 15,
+        "note": "Cs",
+        "pitch": 300
+      }
+    ],
+    "C": [
+      {
+        "col": 5,
+        "volume": 15,
+        "preset": 16
+      },
+      {
+        "col": 10,
+        "volume": 15,
+        "note": "STOP"
+      },
+      {
+        "col": 11,
+        "volume": 15,
+        "preset": 4
+      }
+    ],
+    "noise": [
+      {
+        "col": 3,
+        "volume": 15,
+        "note": "noise"
+      },
+      {
+        "col": 4,
+        "volume": 15,
+        "note": "SUSTAIN"
+      },
+      {
+        "col": 5,
+        "volume": 15,
+        "note": "SUSTAIN"
+      },
+      {
+        "col": 6,
+        "volume": 15,
+        "note": "SUSTAIN"
+      }
+    ]
+  },
+  "presets": [
+    {
+      "name": "Decay (0)",
+      "shape": 0,
+      "envFreq": 32768,
+      "volume": 15,
+      "tone": "A4",
+      "desc": "\\_____ (one-shot)"
+    },
+    {
+      "name": "Attack (1)",
+      "shape": 1,
+      "envFreq": 32768,
+      "volume": 15,
+      "tone": "A4",
+      "desc": "/|____ (one-shot)"
+    },
+    {
+      "name": "Sawtooth (2)",
+      "shape": 2,
+      "envFreq": 32768,
+      "volume": 15,
+      "tone": "A4",
+      "desc": "\\/// (loop)"
+    },
+    {
+      "name": "Triangle (3)",
+      "shape": 3,
+      "envFreq": 32768,
+      "volume": 15,
+      "tone": "A4",
+      "desc": "/// (loop)"
+    },
+    {
+      "name": "Decay (4)",
+      "shape": 4,
+      "envFreq": 32768,
+      "volume": 15,
+      "tone": "A4",
+      "desc": "\\_____ (one-shot)"
+    },
+    {
+      "name": "Attack (5)",
+      "shape": 5,
+      "envFreq": 32768,
+      "volume": 15,
+      "tone": "A4",
+      "desc": "/|____ (one-shot)"
+    },
+    {
+      "name": "Sawtooth (6)",
+      "shape": 6,
+      "envFreq": 32768,
+      "volume": 15,
+      "tone": "A4",
+      "desc": "\\/// (loop)"
+    },
+    {
+      "name": "Triangle (7)",
+      "shape": 7,
+      "envFreq": 32768,
+      "volume": 15,
+      "tone": "A4",
+      "desc": "/// (loop)"
+    },
+    {
+      "name": "Decay Loop (8)",
+      "shape": 8,
+      "envFreq": 32768,
+      "volume": 15,
+      "tone": "A4",
+      "desc": "||| (loop)"
+    },
+    {
+      "name": "Attack Loop (9)",
+      "shape": 9,
+      "envFreq": 32768,
+      "volume": 15,
+      "tone": "A4",
+      "desc": "/|/|/| (loop)"
+    },
+    {
+      "name": "Tri Down (10)",
+      "shape": 10,
+      "envFreq": 32768,
+      "volume": 15,
+      "tone": "A4",
+      "desc": "\\/// (loop)"
+    },
+    {
+      "name": "Tri Up (11)",
+      "shape": 11,
+      "envFreq": 32768,
+      "volume": 15,
+      "tone": "A4",
+      "desc": "/// (loop)"
+    },
+    {
+      "name": "Decay Loop (12)",
+      "shape": 12,
+      "envFreq": 32768,
+      "volume": 15,
+      "tone": "A4",
+      "desc": "||| (loop)"
+    },
+    {
+      "name": "Attack Loop (13)",
+      "shape": 13,
+      "envFreq": 32768,
+      "volume": 15,
+      "tone": "A4",
+      "desc": "/|/|/| (loop)"
+    },
+    {
+      "name": "Triangle (14)",
+      "shape": 14,
+      "envFreq": 32768,
+      "volume": 15,
+      "tone": "A4",
+      "desc": "\\/// (loop)"
+    },
+    {
+      "name": "Triangle (15)",
+      "shape": 15,
+      "envFreq": 32768,
+      "volume": 15,
+      "tone": "A4",
+      "desc": "/// (loop)"
+    },
+    {
+      "name": "k",
+      "shape": 8,
+      "envFreq": 2816,
+      "volume": 15,
+      "tone": "C4",
+      "desc": "Nový preset"
+    }
+  ]
+}

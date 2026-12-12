@@ -1,0 +1,588 @@
+{
+  "version": 1,
+  "name": "snap",
+  "bpm": 211,
+  "steps": 32,
+  "grid": {
+    "A": [
+      {
+        "col": 0,
+        "volume": 15,
+        "note": "E5"
+      },
+      {
+        "col": 1,
+        "volume": 15,
+        "note": "C5"
+      },
+      {
+        "col": 2,
+        "volume": 15,
+        "note": "D5"
+      },
+      {
+        "col": 3,
+        "volume": 15,
+        "note": "C5"
+      },
+      {
+        "col": 4,
+        "volume": 15,
+        "note": "F4"
+      },
+      {
+        "col": 5,
+        "volume": 15,
+        "note": "F4"
+      },
+      {
+        "col": 6,
+        "volume": 15,
+        "note": "A4"
+      },
+      {
+        "col": 7,
+        "volume": 15,
+        "note": "F4"
+      },
+      {
+        "col": 8,
+        "volume": 15,
+        "note": "G4"
+      },
+      {
+        "col": 9,
+        "volume": 15,
+        "note": "G4"
+      },
+      {
+        "col": 10,
+        "volume": 15,
+        "note": "B4"
+      },
+      {
+        "col": 11,
+        "volume": 15,
+        "note": "G4"
+      },
+      {
+        "col": 12,
+        "volume": 15,
+        "note": "A4"
+      },
+      {
+        "col": 13,
+        "volume": 15,
+        "note": "A4"
+      },
+      {
+        "col": 14,
+        "volume": 15,
+        "note": "C5"
+      },
+      {
+        "col": 15,
+        "volume": 15,
+        "note": "A4"
+      },
+      {
+        "col": 16,
+        "volume": 15,
+        "note": "E5"
+      },
+      {
+        "col": 17,
+        "volume": 15,
+        "note": "C5"
+      },
+      {
+        "col": 18,
+        "volume": 15,
+        "note": "D5"
+      },
+      {
+        "col": 19,
+        "volume": 15,
+        "note": "C5"
+      },
+      {
+        "col": 20,
+        "volume": 15,
+        "note": "F"
+      },
+      {
+        "col": 21,
+        "volume": 15,
+        "note": "F"
+      },
+      {
+        "col": 22,
+        "volume": 15,
+        "note": "A"
+      },
+      {
+        "col": 23,
+        "volume": 15,
+        "note": "F"
+      },
+      {
+        "col": 24,
+        "volume": 15,
+        "note": "G"
+      },
+      {
+        "col": 25,
+        "volume": 15,
+        "note": "G"
+      },
+      {
+        "col": 26,
+        "volume": 15,
+        "note": "B"
+      },
+      {
+        "col": 27,
+        "volume": 15,
+        "note": "G"
+      },
+      {
+        "col": 28,
+        "volume": 15,
+        "note": "A"
+      },
+      {
+        "col": 29,
+        "volume": 15,
+        "note": "A"
+      },
+      {
+        "col": 30,
+        "volume": 15,
+        "note": "C"
+      },
+      {
+        "col": 31,
+        "volume": 15,
+        "note": "A"
+      }
+    ],
+    "B": [
+      {
+        "col": 0,
+        "volume": 5,
+        "note": "A4"
+      },
+      {
+        "col": 1,
+        "volume": 15,
+        "note": "SUSTAIN"
+      },
+      {
+        "col": 3,
+        "volume": 8,
+        "note": "A4"
+      },
+      {
+        "col": 4,
+        "volume": 15,
+        "note": "SUSTAIN"
+      },
+      {
+        "col": 5,
+        "volume": 15,
+        "note": "SUSTAIN"
+      },
+      {
+        "col": 8,
+        "volume": 8,
+        "note": "A4"
+      },
+      {
+        "col": 9,
+        "volume": 15,
+        "note": "SUSTAIN"
+      },
+      {
+        "col": 11,
+        "volume": 8,
+        "note": "A4"
+      },
+      {
+        "col": 12,
+        "volume": 15,
+        "note": "SUSTAIN"
+      },
+      {
+        "col": 13,
+        "volume": 15,
+        "note": "SUSTAIN"
+      },
+      {
+        "col": 14,
+        "volume": 15,
+        "note": "SUSTAIN"
+      },
+      {
+        "col": 16,
+        "volume": 8,
+        "note": "G4"
+      },
+      {
+        "col": 17,
+        "volume": 15,
+        "note": "SUSTAIN"
+      },
+      {
+        "col": 19,
+        "volume": 8,
+        "note": "G4"
+      },
+      {
+        "col": 20,
+        "volume": 15,
+        "note": "SUSTAIN"
+      },
+      {
+        "col": 21,
+        "volume": 15,
+        "note": "SUSTAIN"
+      },
+      {
+        "col": 24,
+        "volume": 7,
+        "note": "A4"
+      },
+      {
+        "col": 25,
+        "volume": 15,
+        "note": "SUSTAIN"
+      },
+      {
+        "col": 27,
+        "volume": 8,
+        "note": "A4"
+      },
+      {
+        "col": 28,
+        "volume": 15,
+        "note": "SUSTAIN"
+      },
+      {
+        "col": 29,
+        "volume": 15,
+        "note": "SUSTAIN"
+      },
+      {
+        "col": 30,
+        "volume": 15,
+        "note": "SUSTAIN"
+      }
+    ],
+    "C": [
+      {
+        "col": 0,
+        "volume": 8,
+        "note": "E4"
+      },
+      {
+        "col": 1,
+        "volume": 15,
+        "note": "SUSTAIN"
+      },
+      {
+        "col": 3,
+        "volume": 8,
+        "note": "E4"
+      },
+      {
+        "col": 4,
+        "volume": 15,
+        "note": "SUSTAIN"
+      },
+      {
+        "col": 5,
+        "volume": 15,
+        "note": "SUSTAIN"
+      },
+      {
+        "col": 6,
+        "volume": 15,
+        "note": "SUSTAIN"
+      },
+      {
+        "col": 8,
+        "volume": 8,
+        "note": "F4",
+        "pitch": 240
+      },
+      {
+        "col": 9,
+        "volume": 15,
+        "note": "SUSTAIN"
+      },
+      {
+        "col": 11,
+        "volume": 4,
+        "note": "C4",
+        "pitch": 120
+      },
+      {
+        "col": 12,
+        "volume": 15,
+        "note": "SUSTAIN"
+      },
+      {
+        "col": 13,
+        "volume": 15,
+        "note": "SUSTAIN"
+      },
+      {
+        "col": 16,
+        "volume": 7,
+        "note": "D4"
+      },
+      {
+        "col": 17,
+        "volume": 15,
+        "note": "SUSTAIN"
+      },
+      {
+        "col": 19,
+        "volume": 7,
+        "note": "D4"
+      },
+      {
+        "col": 20,
+        "volume": 15,
+        "note": "SUSTAIN"
+      },
+      {
+        "col": 21,
+        "volume": 15,
+        "note": "SUSTAIN"
+      },
+      {
+        "col": 22,
+        "volume": 15,
+        "note": "SUSTAIN"
+      },
+      {
+        "col": 24,
+        "volume": 8,
+        "note": "E4"
+      },
+      {
+        "col": 25,
+        "volume": 15,
+        "note": "SUSTAIN"
+      },
+      {
+        "col": 27,
+        "volume": 6,
+        "note": "E4"
+      },
+      {
+        "col": 28,
+        "volume": 15,
+        "note": "SUSTAIN"
+      },
+      {
+        "col": 29,
+        "volume": 15,
+        "note": "SUSTAIN"
+      }
+    ],
+    "noise": [
+      {
+        "col": 2,
+        "volume": 14,
+        "note": "noise"
+      },
+      {
+        "col": 6,
+        "volume": 15,
+        "note": "noise"
+      },
+      {
+        "col": 8,
+        "volume": 15,
+        "note": "noise"
+      },
+      {
+        "col": 10,
+        "volume": 15,
+        "note": "noise"
+      },
+      {
+        "col": 14,
+        "volume": 15,
+        "note": "noise"
+      },
+      {
+        "col": 16,
+        "volume": 15,
+        "note": "noise"
+      },
+      {
+        "col": 18,
+        "volume": 15,
+        "note": "noise"
+      },
+      {
+        "col": 22,
+        "volume": 15,
+        "note": "noise"
+      },
+      {
+        "col": 23,
+        "volume": 15,
+        "note": "noise"
+      },
+      {
+        "col": 26,
+        "volume": 15,
+        "note": "noise"
+      },
+      {
+        "col": 30,
+        "volume": 15,
+        "note": "noise"
+      },
+      {
+        "col": 31,
+        "volume": 15,
+        "note": "noise"
+      }
+    ]
+  },
+  "presets": [
+    {
+      "name": "Decay (0)",
+      "shape": 0,
+      "envFreq": 32768,
+      "volume": 15,
+      "tone": "A4",
+      "desc": "\\_____ (one-shot)"
+    },
+    {
+      "name": "Attack (1)",
+      "shape": 1,
+      "envFreq": 32768,
+      "volume": 15,
+      "tone": "A4",
+      "desc": "/|____ (one-shot)"
+    },
+    {
+      "name": "Sawtooth (2)",
+      "shape": 2,
+      "envFreq": 32768,
+      "volume": 15,
+      "tone": "A4",
+      "desc": "\\/// (loop)"
+    },
+    {
+      "name": "Triangle (3)",
+      "shape": 3,
+      "envFreq": 32768,
+      "volume": 15,
+      "tone": "A4",
+      "desc": "/// (loop)"
+    },
+    {
+      "name": "Decay (4)",
+      "shape": 4,
+      "envFreq": 32768,
+      "volume": 15,
+      "tone": "A4",
+      "desc": "\\_____ (one-shot)"
+    },
+    {
+      "name": "Attack (5)",
+      "shape": 5,
+      "envFreq": 32768,
+      "volume": 15,
+      "tone": "A4",
+      "desc": "/|____ (one-shot)"
+    },
+    {
+      "name": "Sawtooth (6)",
+      "shape": 6,
+      "envFreq": 32768,
+      "volume": 15,
+      "tone": "A4",
+      "desc": "\\/// (loop)"
+    },
+    {
+      "name": "Triangle (7)",
+      "shape": 7,
+      "envFreq": 32768,
+      "volume": 15,
+      "tone": "A4",
+      "desc": "/// (loop)"
+    },
+    {
+      "name": "Decay Loop (8)",
+      "shape": 8,
+      "envFreq": 32768,
+      "volume": 15,
+      "tone": "A4",
+      "desc": "||| (loop)"
+    },
+    {
+      "name": "Attack Loop (9)",
+      "shape": 9,
+      "envFreq": 32768,
+      "volume": 15,
+      "tone": "A4",
+      "desc": "/|/|/| (loop)"
+    },
+    {
+      "name": "Tri Down (10)",
+      "shape": 10,
+      "envFreq": 32768,
+      "volume": 15,
+      "tone": "A4",
+      "desc": "\\/// (loop)"
+    },
+    {
+      "name": "Tri Up (11)",
+      "shape": 11,
+      "envFreq": 32768,
+      "volume": 15,
+      "tone": "A4",
+      "desc": "/// (loop)"
+    },
+    {
+      "name": "Decay Loop (12)",
+      "shape": 12,
+      "envFreq": 32768,
+      "volume": 15,
+      "tone": "A4",
+      "desc": "||| (loop)"
+    },
+    {
+      "name": "Attack Loop (13)",
+      "shape": 13,
+      "envFreq": 32768,
+      "volume": 15,
+      "tone": "A4",
+      "desc": "/|/|/| (loop)"
+    },
+    {
+      "name": "Triangle (14)",
+      "shape": 14,
+      "envFreq": 32768,
+      "volume": 15,
+      "tone": "A4",
+      "desc": "\\/// (loop)"
+    },
+    {
+      "name": "Triangle (15)",
+      "shape": 15,
+      "envFreq": 32768,
+      "volume": 15,
+      "tone": "A4",
+      "desc": "/// (loop)"
+    }
+  ]
+}
