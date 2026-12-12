@@ -1,0 +1,1414 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <title>MSX2 Screen 5 Multi-Level Studio IDE v4.0</title>
+    <style>
+        body { font-family: sans-serif; background: #1a1a1a; color: #fff; margin: 20px; }
+        h1 { margin-bottom: 5px; text-align: center; }
+        .main-tabs { display: flex; justify-content: center; gap: 10px; margin-bottom: 20px; }
+        .tab-btn { background: #444; color: #ccc; border: none; padding: 12px 25px; font-weight: bold; cursor: pointer; border-radius: 4px; font-size: 15px; }
+        .tab-btn.active { background: #007bff; color: white; box-shadow: 0 0 10px rgba(0,123,255,0.5); }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        
+        .layout { display: flex; gap: 20px; }
+        .panel { background: #2d2d2d; padding: 15px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
+        
+        .palette { display: grid; grid-template-columns: repeat(4, 40px); gap: 5px; margin-bottom: 10px; width: fit-content; }
+        .color { height: 35px; border: 2px solid #444; border-radius: 4px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-weight: bold; box-sizing: border-box; width: 40px; }
+        .color.active { border-color: #fff; box-shadow: 0 0 8px #fff; }
+        
+        .tileset { display: grid; grid-template-columns: repeat(8, 45px); gap: 5px; max-height: 400px; overflow-y: auto; background: #111; padding: 5px; border-radius: 4px; }
+        .tile-thumb { width: 40px; height: 40px; background: #000; border: 2px solid #444; cursor: pointer; display: flex; align-items: flex-end; justify-content: flex-end; font-size: 10px; color: #aaa; position: relative; background-size: cover; image-rendering: pixelated; }
+        .tile-thumb.active { border-color: #007bff; box-shadow: 0 0 5px #007bff; }
+        
+        .canvas-container { background: #111; padding: 0; border: 2px solid #555; border-radius: 4px; display: inline-block; line-height: 0; }
+        canvas { background: #000; image-rendering: pixelated; cursor: crosshair; padding: 0; margin: 0; display: block; }
+        
+        .btn { background: #007bff; color: white; border: none; padding: 10px 15px; border-radius: 4px; cursor: pointer; font-weight: bold; width: 100%; margin-top: 8px; font-size: 13px; text-align: center; box-sizing: border-box; }
+        .btn:hover { background: #0056b3; }
+        .btn-success { background: #28a745; }
+        .btn-success:hover { background: #218838; }
+        .btn-danger { background: #dc3545; }
+        .btn-danger:hover { background: #bd2130; }
+        textarea { width: 100%; height: 220px; background: #000; color: #00ff00; font-family: monospace; font-size: 12px; margin-top: 10px; padding: 10px; box-sizing: border-box; resize: none; border: 1px solid #333; }
+        
+        /* === ZOOMOVATELNÉ OKNO S POSUVNÍKY === */
+        .bluemsx-window { 
+            width: 544px; 
+            height: 480px; 
+            background: #000; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            border: 2px solid #555; 
+            border-radius: 4px;
+            overflow: auto; /* Posuvníky při větším zoomu */
+            flex-shrink: 0;
+        }
+        #mapCanvas {
+            display: block;
+            image-rendering: pixelated;
+        }
+        
+        .layer-selector { display: flex; gap: 5px; margin-bottom: 15px; background: #111; padding: 5px; border-radius: 4px; }
+        .layer-btn { flex: 1; background: #444; color: #bbb; border: none; padding: 8px; cursor: pointer; font-weight: bold; border-radius: 3px; font-size: 11px; }
+        .layer-btn.active { background: #007bff; color: white; }
+        .col-indicator { display: inline-block; width: 12px; height: 12px; margin-right: 8px; border-radius: 2px; vertical-align: middle; border: 1px solid #fff; }
+
+        .grid-container { position: relative; border: 4px solid #444; background: #789; display: grid; grid-template-columns: repeat(16, 24px); grid-template-rows: repeat(32, 24px); width: fit-content; user-select: none; }
+        .pixel { width: 24px; height: 24px; border: 1px solid #111; box-sizing: border-box; cursor: pointer; background-color: transparent; position: relative; z-index: 2; }
+        .onion-pixel { position: absolute; top:0; left:0; right:0; bottom:0; pointer-events: none; z-index: 1; }
+        .grid-container::before { content: ''; position: absolute; top: 0; bottom: 0; left: 50%; border-left: 2px dashed #ff0000; pointer-events: none; z-index: 3; }
+        .grid-container::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; border-top: 4px solid #ff3333; pointer-events: none; z-index: 3; }
+        .preview-canvas { background: #000; border: 2px solid #444; width: 64px; height: 128px; image-rendering: pixelated; display: block; margin-top: 5px; }
+        .frame-manager { margin-bottom: 10px; display: flex; gap: 5px; align-items: center; }
+        .layer-row { display: flex; align-items: center; justify-content: space-between; background: #222; padding: 5px 10px; border-radius: 3px; margin-bottom: 4px; }
+        .tools-row { display: flex; gap: 4px; width: 100%; margin-top: 10px; }
+        .box { background: #111; padding: 15px; border-radius: 5px; border: 1px solid #444; margin-bottom: 10px; }
+        .file-input-wrapper { background: #222; padding: 8px; border-radius: 4px; border: 1px solid #444; margin-bottom: 6px; font-size: 12px; }
+        .file-input-wrapper label { font-weight: bold; display: block; margin-bottom: 4px; color: #ffaa00; }
+        .file-input-wrapper input[type="file"] { background: #333; padding: 3px; border-radius: 3px; border: 1px solid #555; color: #fff; width: 100%; box-sizing: border-box; font-size: 11px; cursor: pointer; }
+        
+        .control-btn {
+            background: #e056fd;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-left: 5px;
+        }
+        .control-btn:hover { background: #c445e0; }
+        .control-btn.off { background: #7158e2; }
+        .zoom-btn { background: #00a8cc; }
+        .zoom-btn:hover { background: #00d2ff; }
+    </style>
+</head>
+<body>
+    <h1>MSX2 Screen 5 Multi-Level Studio IDE v4.0</h1>
+
+    <div class="main-tabs">
+        <button id="tabWorldBtn" class="tab-btn active" onclick="switchMainTab('world')">🗺️ Editor Herního Světa</button>
+        <button id="tabSpriteBtn" class="tab-btn" onclick="switchMainTab('sprites')">👾 Editor Spritů Postav</button>
+    </div>
+
+    <div style="display: flex; flex-direction: column; align-items: center; margin-bottom: 15px; gap: 5px;">
+        <div class="panel" style="display: flex; align-items: center; gap: 20px; padding: 10px 20px;">
+            <div style="display: flex; flex-direction: column; gap: 2px;">
+                <strong style="font-size: 14px;">Paleta aktuálního kola:</strong>
+                <div class="palette" id="globalPalette" style="margin: 0;"></div>
+            </div>
+            
+            <div style="display: flex; flex-direction: column; gap: 5px;">
+                <div style="position: relative; width: 190px;">
+                    <button class="btn" style="background:#444; margin:0; padding: 6px; font-size: 12px;" onclick="document.getElementById('global-color-picker').click()">
+                        ️ Upravit vybranou barvu
+                    </button>
+                    <input type="color" id="global-color-picker" style="position:absolute; left:0; top:0; width:100%; height:100%; opacity:0; cursor:pointer;">
+                </div>
+                
+                <div class="file-input-wrapper" style="margin:0; padding: 4px; width: 190px;">
+                    <label style="font-size: 10px; margin-bottom: 2px;"> Nahrát paletu (*.h) z disku:</label>
+                    <input type="file" id="paletteFileInput" accept=".h" onchange="importPaletteFromFile(event)">
+                </div>
+                
+                <button class="btn btn-success" style="margin: 0; padding: 6px; font-size: 12px;" onclick="downloadStandalonePaletteFile()">💾 Stáhnout paletu jako .h</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="tabWorldContent" class="tab-content active">
+        <div class="layout">
+            <div class="panel" style="width: 240px; flex-shrink: 0;">
+                <h3>Projekt Mapy</h3>
+                
+                <div style="margin-bottom: 12px; background: #111; padding: 8px; border-radius: 4px; border: 1px solid #444;">
+                    <label style="font-size: 12px; color: #ffaa00; font-weight: bold; display: block; margin-bottom: 4px;">Prefix / Název kola (přípona):</label>
+                    <input type="text" id="mapPrefixInput" value="mapa1" style="width: 100%; background: #222; color: #fff; border: 1px solid #555; padding: 4px; box-sizing: border-box; border-radius: 3px;">
+                </div>
+
+                <h3 style="margin-top: 15px;">Nástroje kreslení</h3>
+                <div class="layer-selector">
+                    <button id="layerGraphicsBtn" class="layer-btn active" onclick="setLayer('graphics')">Grafika</button>
+                    <button id="layerCollisionBtn" class="layer-btn" onclick="setLayer('collision')">Kolize</button>
+                </div>
+
+                <div id="graphicsTools">
+                    <div style="font-size:12px; margin-bottom:5px; color:#aaa;">Sada dostupných dlaždic (0-832):</div>
+                    <div class="tileset" id="tileset"></div>
+                    <button class="btn btn-danger" style="margin-top:10px;" onclick="clearTile()">Vymazat dlaždici</button>
+                    <button class="btn" style="background:#6c757d;" onclick="copyActiveTile()">Klonovat dlaždici</button>
+                </div>
+
+                <div id="collisionTools" style="display:none;">
+                    <div style="font-size:12px; margin-bottom:5px; color:#aaa;">Typy kolizních triggerů:</div>
+                    <button class="btn" id="colBtn0" style="background:#111; text-align:left;" onclick="setCollisionType(0)"><span class="col-indicator" style="background:transparent;"></span>0: Volno (Cesta)</button>
+                    <button class="btn" id="colBtn1" style="background:#ad2626; text-align:left;" onclick="setCollisionType(1)"><span class="col-indicator" style="background:#ad2626;"></span>1: Zeď (Blokace)</button>
+                    <button class="btn" id="colBtn2" style="background:#26ad37; text-align:left;" onclick="setCollisionType(2)"><span class="col-indicator" style="background:#26ad37;"></span>2: Trigger Přechodu</button>
+                    <button class="btn" id="colBtn3" style="background:#b0a421; text-align:left;" onclick="setCollisionType(3)"><span class="col-indicator" style="background:#b0a421;"></span>3: Nebezpečí (Smrt)</button>
+                    <button class="btn" id="colBtn4" style="background:#8c29b0; text-align:left;" onclick="setCollisionType(4)"><span class="col-indicator" style="background:#8c29b0;"></span>4: Speciální Spínač</button>
+                </div>
+            </div>
+
+            <div class="panel" style="width: 270px; flex-shrink: 0;" id="tileEditorPanel">
+                <h3>Editor vybrané dlaždice (8x8)</h3>
+                <div class="canvas-container">
+                    <canvas id="tileCanvas" width="240" height="240"></canvas>
+                </div>
+                <div style="margin-top: 10px; font-size: 13px; margin-bottom: 8px;" id="activeSpriteColorText">Vybrán index: 6</div>
+                
+                <div class="file-input-wrapper" style="padding: 6px; margin-bottom: 8px;">
+                    <label style="font-size: 11px; margin-bottom: 2px;">📥 Nahrát dlaždici (*.h) sem:</label>
+                    <input type="file" id="tileFileInput" accept=".h" onchange="importSingleTileFromFile(event)">
+                </div>
+                <button class="btn btn-success" style="background:#17a2b8; margin-top: 0;" onclick="downloadSingleTileFile()">💾 Stáhnout dlaždici jako .h</button>
+            </div>
+
+            <div class="panel" style="flex-grow: 1; min-width: 0;">
+                <h3>Zobrazení světa (32x26 dlaždic) 
+                    <span id="currentModeLabel" style="color:#28a745; font-size:14px; margin-left:10px;">[Režim Grafiky]</span>
+                    <button class="control-btn" id="gridToggleBtn" onclick="toggleGrid()">Mřížka: ZAP</button>
+                    <button class="control-btn zoom-btn" onclick="changeZoom(-1)">Zoom -</button>
+                    <span id="zoomLabel" style="font-size:14px; font-weight:bold; margin: 0 5px;">2x</span>
+                    <button class="control-btn zoom-btn" onclick="changeZoom(1)">Zoom +</button>
+                </h3>
+                <div class="bluemsx-window">
+                    <canvas id="mapCanvas"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <div class="panel" style="margin-top: 20px;">
+            <h3>Správa Mapových Dat ze souboru:</h3>
+            <div class="file-input-wrapper">
+                <label>📥 Nahrát kompletní soubor mapy (*_data.h) z disku:</label>
+                <input type="file" id="mapFileInput" accept=".h" onchange="importMapFromFile(event)">
+            </div>
+            <button class="btn btn-success" style="margin-bottom:10px; font-size:14px; padding:12px;" onclick="downloadMapFile()">💾 Stáhnout kompletní mapu jako soubor .h</button>
+            
+            <h3>Náhled vygenerovaného C kódu pro mapová data:</h3>
+            <textarea id="codeOutput" readonly placeholder="Zde se generuje real-time kód, stahujte však bezpečně tlačítkem výše..."></textarea>
+        </div>
+    </div>
+
+    <div id="tabSpriteContent" class="tab-content">
+        <div class="layout">
+            <div class="panel" style="width: 440px; flex-shrink: 0; align-items: center; display: flex; flex-direction: column;">
+                <div class="frame-manager">
+                    <span>Snímek:</span>
+                    <div id="frame-buttons" style="display:inline-block;"></div>
+                    <button onclick="addFrame()" style="background: #28a745;">+</button>
+                    <button onclick="deleteCurrentFrame()" style="background: #dc3545;">-</button>
+                    <label style="font-size:12px; margin-left:10px;"><input type="checkbox" id="onion-toggle" checked onchange="renderGrid()"> Onion Skin</label>
+                </div>
+                
+                <div class="palette" style="margin-bottom: 15px; background: #333; padding: 10px; border-radius: 5px;">
+                    <div class="color" style="background-color: transparent; border: 2px dashed #aaa; width: 35px; height: 25px; cursor: pointer; display: flex; align-items: center; justify-content: center;" title="Guma" id="spriteEraserBtn" onclick="selectSpriteColor(0)">🧽</div>
+                </div>
+
+                <div class="grid-container" id="grid"></div>
+                
+                <div class="tools-row">
+                    <button onclick="mirrorEntireFrame()" style="background: #17a2b8; flex: 1;">↔️ Zrcadlit celý snímek</button>
+                    <button onclick="clearGrid()" style="background: #d9534f; flex: 1;">Vymazat snímek</button>
+                </div>
+            </div>
+
+            <div class="right-panel" style="flex-grow: 1; display: flex; flex-direction: column; gap: 15px;">
+                <div class="box">
+                    <h3>Živý náhled animace (16x32 - 4x zvětšeno)</h3>
+                    <canvas id="preview" class="preview-canvas" width="64" height="128"></canvas>
+                    <label style="font-size:13px; margin-top: 10px; display: block;">Rychlost (ms): <input type="number" id="anim-speed" value="200" style="width:60px; background:#000; color:#fff; border:1px solid #444; padding:3px;" onchange="restartAnimation()"></label>
+                </div>
+                <div class="box">
+                    <h3>Jmenovky spritů v aktuálním snímku</h3>
+                    <div id="layer-buttons"></div>
+                </div>
+                <div class="box">
+                    <h3>Šablony spritů a obousměrný importér</h3>
+                    <div class="file-input-wrapper">
+                        <label>📥 Nahrát soubor postav (*.h) z disku:</label>
+                        <input type="file" id="spriteFileInput" accept=".h" onchange="importSpriteFromFile(event)">
+                    </div>
+                    <textarea id="output" readonly placeholder="Kód postav se generuje níže, stahujte bezpečně přes tlačítko Uložit."></textarea>
+                    <button class="btn btn-success" style="font-size:14px; padding:12px;" onclick="downloadAsHFile()">💾 Stáhnout postavu jako soubor .h</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let msxColorsData = [
+            { id: 0, hex: "#000000", name: "Černá / Pozadí" },   { id: 1, hex: "#111111", name: "Tmavě šedá" }, 
+            { id: 2, hex: "#3eb849", name: "Středně zelená" },   { id: 3, hex: "#74d07d", name: "Světle zelená" }, 
+            { id: 4, hex: "#5955e0", name: "Tmavě modrá" },     { id: 5, hex: "#8076f5", name: "Světle modrá" }, 
+            { id: 6, hex: "#ba5140", name: "Tmavě červená" },   { id: 7, hex: "#3db2ff", name: "Azurová" },        
+            { id: 8, hex: "#e75c4d", name: "Středně červená" }, { id: 9, hex: "#ff7b6b", name: "Světle červená" }, 
+            { id: 10, hex: "#e6c847", name: "Tmavě žlutá" },    { id: 11, hex: "#dde376", name: "Světle žlutá" },  
+            { id: 12, hex: "#359634", name: "Tmavě zelená" },   { id: 13, hex: "#ba60b2", name: "Purpurová" },     
+            { id: 14, hex: "#cccccc", name: "Šedá" },           { id: 15, hex: "#ffffff", name: "Bílá" }
+        ];
+
+        let msxColors = msxColorsData.map(c => c.hex);
+        let currentColor = msxColorsData[6];
+
+        let msxRGB = msxColors.map(hex => ({
+            r: parseInt(hex.slice(1,3), 16),
+            g: parseInt(hex.slice(3,5), 16),
+            b: parseInt(hex.slice(5,7), 16)
+        }));
+
+        let tiles = Array(833).fill(null).map(() => Array(8).fill(null).map(() => Array(8).fill(0)));
+        let worldMap = Array(32 * 26).fill(0);
+        let collisionMap = Array(32 * 26).fill(0);
+        let currentLayer = 'graphics';
+        let activeColor = 6; 
+        let activeCollisionType = 1;
+        let activeTile = 1;
+        let isDrawingTile = false;
+        let isDrawingMap = false;
+        let showGrid = true;
+        let mapZoom = 2; // Výchozí zoom 2x
+
+        const tileCanvas = document.getElementById('tileCanvas');
+        const tileCtx = tileCanvas.getContext('2d');
+        const mapCanvas = document.getElementById('mapCanvas');
+        const mapCtx = mapCanvas.getContext('2d');
+
+        let mapImageData = null;
+        let mapData = null;
+
+        const tileThumbCache = new Map();
+        let tileThumbCanvases = [];
+
+        let frames = [ createEmptyFrameData() ];
+        let currentFrameIndex = 0;
+        let isDrawing = false;
+        let animInterval = null;
+        let previewFrame = 0;
+        let spriteNames = {};
+        let exportDebounceTimer = null;
+
+        function createEmptyFrameData() {
+            return Array(32).fill().map(() => Array(16).fill(null));
+        }
+
+        // === ZOOM FUNKCE ===
+        function changeZoom(delta) {
+            mapZoom = Math.max(1, Math.min(4, mapZoom + delta));
+            document.getElementById('zoomLabel').innerText = mapZoom + 'x';
+            initMapCanvas();
+            drawWorldMap();
+        }
+
+        function initMapCanvas() {
+            const width = 256 * mapZoom;
+            const height = 212 * mapZoom;
+            mapCanvas.width = width;
+            mapCanvas.height = height;
+            mapCanvas.style.width = width + 'px';
+            mapCanvas.style.height = height + 'px';
+            mapImageData = mapCtx.createImageData(width, height);
+            mapData = mapImageData.data;
+        }
+
+        function switchMainTab(tab) {
+            document.getElementById('tabWorldBtn').classList.toggle('active', tab === 'world');
+            document.getElementById('tabSpriteBtn').classList.toggle('active', tab === 'sprites');
+            document.getElementById('tabWorldContent').classList.toggle('active', tab === 'world');
+            document.getElementById('tabSpriteContent').classList.toggle('active', tab === 'sprites');
+            if(tab === 'sprites') {
+                renderGrid();
+                updateLayerButtons();
+                restartAnimation();
+            }
+        }
+
+        const globalPalEl = document.getElementById('globalPalette');
+        function buildPaletteUI() {
+            if (!globalPalEl) return;
+            globalPalEl.innerHTML = '';
+            msxColorsData.forEach((color, idx) => {
+                const div = document.createElement('div');
+                div.className = `color ${color.id === (currentColor ? currentColor.id : 0) ? 'active' : ''}`;
+                div.style.backgroundColor = color.hex;
+                div.style.color = (idx === 15 || idx === 14 || idx === 11 || idx === 0) ? '#000' : '#fff';
+                div.innerText = idx.toString(16).toUpperCase();
+                div.id = `palette-box-${color.id}`;
+                
+                div.onclick = () => {
+                    selectSpriteColor(color.id);
+                };
+                globalPalEl.appendChild(div);
+            });
+
+            const picker = document.getElementById('global-color-picker');
+            if (picker) {
+                picker.value = currentColor ? currentColor.hex : "#000000";
+                picker.oninput = (e) => {
+                    if (!currentColor) return;
+                    currentColor.hex = e.target.value;
+                    msxColors[currentColor.id] = e.target.value;
+                    const box = document.getElementById(`palette-box-${currentColor.id}`);
+                    if(box) box.style.backgroundColor = e.target.value;
+                    
+                    msxRGB[currentColor.id] = {
+                        r: parseInt(e.target.value.slice(1,3), 16),
+                        g: parseInt(e.target.value.slice(3,5), 16),
+                        b: parseInt(e.target.value.slice(5,7), 16)
+                    };
+                    
+                    tileThumbCache.clear();
+                    
+                    drawTileEditor();
+                    updateTilesetUI();
+                    drawWorldMap();
+                    updateCExport();
+                    renderGrid();
+                    updateLayerButtons();
+                    generateMSXCode(); 
+                };
+            }
+        }
+
+        function selectSpriteColor(idx) {
+            document.querySelectorAll('#globalPalette .color, #spriteEraserBtn').forEach(c => c.classList.remove('active'));
+            const isSpriteTab = document.getElementById('tabSpriteContent') && document.getElementById('tabSpriteContent').classList.contains('active');
+            
+            if(idx === 0 && isSpriteTab) {
+                currentColor = null;
+                activeColor = 0;
+                const eraser = document.getElementById('spriteEraserBtn');
+                if(eraser) eraser.classList.add('active');
+            } else {
+                currentColor = msxColorsData.find(c => c.id === idx);
+                activeColor = idx;
+                const box = document.getElementById(`palette-box-${idx}`);
+                if(box) box.classList.add('active');
+                const picker = document.getElementById('global-color-picker');
+                if(picker) picker.value = currentColor ? currentColor.hex : '#000000';
+            }
+            
+            const txt = document.getElementById('activeSpriteColorText');
+            if (txt) {
+                txt.innerText = (idx === 0 && isSpriteTab) ? `Vybrána GUMA (0)` : `Vybrán index: ${idx.toString(16).toUpperCase()}`;
+            }
+        }
+
+        function setLayer(layer) {
+            currentLayer = layer;
+            document.getElementById('layerGraphicsBtn').classList.toggle('active', layer === 'graphics');
+            document.getElementById('layerCollisionBtn').classList.toggle('active', layer === 'collision');
+            document.getElementById('graphicsTools').style.display = layer === 'graphics' ? 'block' : 'none';
+            document.getElementById('collisionTools').style.display = layer === 'collision' ? 'block' : 'none';
+            
+            const label = document.getElementById('currentModeLabel');
+            if (label) {
+                label.innerText = layer === 'graphics' ? '[Režim Grafiky]' : '[Režim Hry / Spouštěčů]';
+                label.style.color = layer === 'graphics' ? '#28a745' : '#9b51e0';
+            }
+            drawWorldMap();
+        }
+
+        function setCollisionType(type) {
+            activeCollisionType = type;
+            for (let i = 0; i <= 4; i++) {
+                const btn = document.getElementById(`colBtn${i}`);
+                if (btn) btn.style.border = i === type ? '2px solid #fff' : 'none';
+            }
+        }
+
+        function toggleGrid() {
+            showGrid = !showGrid;
+            const btn = document.getElementById('gridToggleBtn');
+            btn.innerText = showGrid ? 'Mřížka: ZAP' : 'Mřížka: VYP';
+            btn.className = showGrid ? 'control-btn' : 'control-btn off';
+            drawWorldMap();
+        }
+
+        // === PRŮHLEDNÉ KOLIZE + ZOOM ===
+        function drawWorldMap() {
+            if (!mapData) return;
+            const data = mapData;
+            const width = mapCanvas.width;
+            const height = mapCanvas.height;
+            const tileSize = 8 * mapZoom;
+            
+            // Vyčistit buffer
+            for (let i = 0; i < data.length; i += 4) {
+                data[i] = 0;
+                data[i+1] = 0;
+                data[i+2] = 0;
+                data[i+3] = 255;
+            }
+            
+            // Vykreslit dlaždice
+            for(let r=0; r<26; r++) {
+                for(let c=0; c<32; c++) {
+                    let tileIdx = worldMap[r * 32 + c];
+                    const tile = tiles[tileIdx];
+                    const baseX = c * tileSize;
+                    const baseY = r * tileSize;
+                    
+                    for(let tr=0; tr<8; tr++) {
+                        for(let tc=0; tc<8; tc++) {
+                            const colorIdx = tile[tr][tc];
+                            const rgb = msxRGB[colorIdx];
+                            
+                            const px = baseX + tc * mapZoom;
+                            const py = baseY + tr * mapZoom;
+                            
+                            // Vyplnit blok mapZoom x mapZoom
+                            for(let dy=0; dy<mapZoom; dy++) {
+                                for(let dx=0; dx<mapZoom; dx++) {
+                                    const idx = ((py + dy) * width + (px + dx)) * 4;
+                                    data[idx] = rgb.r;
+                                    data[idx+1] = rgb.g;
+                                    data[idx+2] = rgb.b;
+                                    data[idx+3] = 255;
+                                }
+                            }
+                        }
+                    }
+                    
+                    // === PRŮHLEDNÉ KOLIZE ===
+                    if(currentLayer === 'collision') {
+                        let colType = collisionMap[r * 32 + c];
+                        if(colType > 0) {
+                            let cr, cg, cb;
+                            if(colType === 1) { cr=173; cg=38; cb=38; }
+                            else if(colType === 2) { cr=38; cg=173; cb=55; }
+                            else if(colType === 3) { cr=176; cg=164; cb=33; }
+                            else { cr=140; cg=41; cb=176; }
+                            
+                            const alpha = 0.5; // 50% průhlednost
+                            
+                            for(let dy=0; dy<tileSize; dy++) {
+                                for(let dx=0; dx<tileSize; dx++) {
+                                    const idx = ((baseY + dy) * width + (baseX + dx)) * 4;
+                                    // Alfa blending: nová = podklad * (1-alpha) + překryv * alpha
+                                    data[idx] = Math.round(data[idx] * (1 - alpha) + cr * alpha);
+                                    data[idx+1] = Math.round(data[idx+1] * (1 - alpha) + cg * alpha);
+                                    data[idx+2] = Math.round(data[idx+2] * (1 - alpha) + cb * alpha);
+                                    data[idx+3] = 255;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            
+            // Mřížka
+            if (showGrid) {
+                for(let r=0; r<=26; r++) {
+                    const y = r * tileSize;
+                    for(let x=0; x<width; x++) {
+                        const idx = (y * width + x) * 4;
+                        data[idx] = 255;
+                        data[idx+1] = 255;
+                        data[idx+2] = 255;
+                        data[idx+3] = 38;
+                    }
+                }
+                for(let c=0; c<=32; c++) {
+                    const x = c * tileSize;
+                    for(let y=0; y<height; y++) {
+                        const idx = (y * width + x) * 4;
+                        data[idx] = 255;
+                        data[idx+1] = 255;
+                        data[idx+2] = 255;
+                        data[idx+3] = 38;
+                    }
+                }
+            }
+            
+            mapCtx.putImageData(mapImageData, 0, 0);
+        }
+
+        function updateTilesetUI() {
+            const container = document.getElementById('tileset');
+            if (!container) return;
+            container.innerHTML = '';
+            tileThumbCanvases = [];
+            
+            for (let i = 0; i < 833; i++) {
+                const thumb = document.createElement('div');
+                thumb.className = `tile-thumb ${i === activeTile ? 'active' : ''}`;
+                thumb.innerText = i;
+                thumb.onclick = () => {
+                    activeTile = i;
+                    document.querySelectorAll('.tile-thumb').forEach(t => t.classList.remove('active'));
+                    thumb.classList.add('active');
+                    drawTileEditor();
+                };
+                container.appendChild(thumb);
+                tileThumbCanvases.push(thumb);
+                renderTileThumb(i, thumb);
+            }
+        }
+
+        function renderTileThumb(t, element) {
+            if (tileThumbCache.has(t)) {
+                element.style.backgroundImage = tileThumbCache.get(t);
+                return;
+            }
+            
+            const canvas = document.createElement('canvas');
+            canvas.width = 8; canvas.height = 8;
+            const ctx = canvas.getContext('2d');
+            const tile = tiles[t];
+            for(let r=0; r<8; r++) {
+                for(let c=0; c<8; c++) {
+                    ctx.fillStyle = msxColors[tile[r][c]];
+                    ctx.fillRect(c, r, 1, 1);
+                }
+            }
+            const dataUrl = canvas.toDataURL();
+            tileThumbCache.set(t, dataUrl);
+            element.style.backgroundImage = `url(${dataUrl})`;
+        }
+
+        function updateSingleTileThumb(t) {
+            tileThumbCache.delete(t);
+            const thumb = tileThumbCanvases[t];
+            if (thumb) renderTileThumb(t, thumb);
+        }
+
+        function drawTileEditor() {
+            if (!tileCtx) return;
+            tileCtx.clearRect(0,0,240,240);
+            const tile = tiles[activeTile];
+            for(let r=0; r<8; r++) {
+                for(let c=0; c<8; c++) {
+                    tileCtx.fillStyle = msxColors[tile[r][c]];
+                    tileCtx.fillRect(c * 30, r * 30, 30, 30);
+                    tileCtx.strokeStyle = '#333';
+                    tileCtx.strokeRect(c * 30, r * 30, 30, 30);
+                }
+            }
+        }
+
+        function handleTilePixelDraw(e) {
+            const rect = tileCanvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            const c = Math.floor(x / 30);
+            const r = Math.floor(y / 30);
+            if(c >= 0 && c < 8 && r >= 0 && r < 8) {
+                tiles[activeTile][r][c] = activeColor;
+                drawTileEditor();
+                updateSingleTileThumb(activeTile);
+                drawWorldMap();
+                scheduleExportUpdate();
+            }
+        }
+
+        tileCanvas.onmousedown = (e) => { isDrawingTile = true; handleTilePixelDraw(e); };
+        tileCanvas.onmousemove = (e) => { if(isDrawingTile) handleTilePixelDraw(e); };
+
+        function handleMapDraw(e) {
+            const rect = mapCanvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            const tileSize = 8 * mapZoom;
+            const col = Math.floor(x / tileSize);
+            const row = Math.floor(y / tileSize);
+            
+            if (col >= 0 && col < 32 && row >= 0 && row < 26) {
+                let idx = row * 32 + col;
+                if (currentLayer === 'graphics') {
+                    worldMap[idx] = activeTile;
+                } else {
+                    collisionMap[idx] = activeCollisionType;
+                }
+                drawWorldMap();
+                scheduleExportUpdate();
+            }
+        }
+
+        mapCanvas.onmousedown = (e) => { isDrawingMap = true; handleMapDraw(e); };
+        mapCanvas.onmousemove = (e) => { if(isDrawingMap) handleMapDraw(e); };
+
+        function scheduleExportUpdate() {
+            if (exportDebounceTimer) clearTimeout(exportDebounceTimer);
+            exportDebounceTimer = setTimeout(() => {
+                updateCExport();
+            }, 300);
+        }
+
+        function clearTile() {
+            if (activeTile === 0) return;
+            tiles[activeTile] = Array(8).fill(null).map(() => Array(8).fill(0));
+            drawTileEditor();
+            updateSingleTileThumb(activeTile);
+            drawWorldMap();
+            updateCExport();
+        }
+
+        function copyActiveTile() {
+            if (activeTile === 0) return;
+            let targetSlot = prompt("Do kterého čísla slotu (1-832) chcete zkopírovat tuto dlaždici?", activeTile);
+            let targetIdx = parseInt(targetSlot);
+            if (!isNaN(targetIdx) && targetIdx > 0 && targetIdx < 833) {
+                tiles[targetIdx] = JSON.parse(JSON.stringify(tiles[activeTile]));
+                activeTile = targetIdx;
+                updateTilesetUI();
+                drawTileEditor();
+                drawWorldMap();
+                updateCExport();
+            }
+        }
+
+        function convertColorToMSXHex(hexStr) {
+            if (!hexStr || hexStr === '#') return "0x000";
+            let r255 = parseInt(hexStr.slice(1, 3), 16) || 0;
+            let g255 = parseInt(hexStr.slice(3, 5), 16) || 0;
+            let b255 = parseInt(hexStr.slice(5, 7), 16) || 0;
+            let r_msx = Math.round((r255 * 7) / 255);
+            let g_msx = Math.round((g255 * 7) / 255);
+            let b_msx = Math.round((b255 * 7) / 255);
+            let g_hex = g_msx.toString(16);
+            let r_hex = r_msx.toString(16);
+            let b_hex = b_msx.toString(16);
+            return `0x${g_hex}${r_hex}${b_hex}`;
+        }
+
+        function downloadStandalonePaletteFile() {
+            const prefix = document.getElementById('mapPrefixInput').value.trim().toLowerCase().replace(/[^a-z0-9_]/g, "_") || "mapa1";
+            let pCode = `// Samostatný soubor indexované palety pro MSXgl pro kolo: ${prefix}\n`;
+            pCode += `const u16 G_Palette_${prefix}[] = {\n`;
+            let lines = [];
+            msxColorsData.forEach((colorObj, idx) => {
+                let msxHex = convertColorToMSXHex(colorObj.hex).toUpperCase();
+                let comma = idx < 15 ? "," : " ";
+                lines.push(`    ${msxHex}${comma} // Index ${idx}: ${colorObj.name}`);
+            });
+            pCode += lines.join("\n") + "\n};\n";
+            let blob = new Blob([pCode], {type: "text/plain;charset=utf-8"});
+            let link = document.createElement("a");
+            link.download = `paleta_${prefix}.h`;
+            link.href = window.URL.createObjectURL(blob);
+            link.click();
+        }
+
+        function importPaletteFromFile(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const text = e.target.result;
+                try {
+                    const lines = text.split('\n');
+                    let hexes = [];
+                    lines.forEach(line => {
+                        let cleanLine = line.split('//')[0].trim();
+                        let tokens = cleanLine.split(/[\s,{}]+/);
+                        tokens.forEach(token => {
+                            if (token.toLowerCase().startsWith('0x') && token.length >= 5) {
+                                hexes.push(token.trim());
+                            }
+                        });
+                    });
+                    if (hexes.length >= 16) {
+                        for (let cIdx = 0; cIdx < 16; cIdx++) {
+                            let hexVal = hexes[cIdx];
+                            let g7 = parseInt(hexVal.charAt(2), 16) || 0;
+                            let r7 = parseInt(hexVal.charAt(3), 16) || 0;
+                            let b7 = parseInt(hexVal.charAt(4), 16) || 0;
+                            let r255 = Math.round((r7 * 255) / 7).toString(16).padStart(2, '0');
+                            let g255 = Math.round((g7 * 255) / 7).toString(16).padStart(2, '0');
+                            let b255 = Math.round((b7 * 255) / 7).toString(16).padStart(2, '0');
+                            let finalHex = `#${r255}${g255}${b255}`;
+                            msxColorsData[cIdx].hex = finalHex;
+                            msxColors[cIdx] = finalHex;
+                        }
+                        msxColors.forEach((hex, i) => {
+                            msxRGB[i] = {
+                                r: parseInt(hex.slice(1,3), 16),
+                                g: parseInt(hex.slice(3,5), 16),
+                                b: parseInt(hex.slice(5,7), 16)
+                            };
+                        });
+                        currentColor = msxColorsData.find(c => c.id === activeColor) || msxColorsData[6];
+                        tileThumbCache.clear();
+                        buildPaletteUI();
+                        drawTileEditor();
+                        updateTilesetUI();
+                        drawWorldMap();
+                        updateCExport();
+                        if (typeof renderGrid === "function") {
+                            try { renderGrid(); generateMSXCode(); } catch(pErr) {}
+                        }
+                        alert("Paleta z disku úspěšně nahrána a kompletně přebarvena v editoru!");
+                    } else {
+                        alert("Chyba: V souboru nebylo nalezeno alespoň 16 platných barev ve formátu 0xGRB.");
+                    }
+                } catch (err) { 
+                    alert("Chyba při zpracování palety: " + err.message); 
+                }
+            };
+            reader.readAsText(file);
+            setTimeout(() => { event.target.value = ''; }, 100);
+        }
+
+        function downloadSingleTileFile() {
+            const prefix = document.getElementById('mapPrefixInput').value.trim().toLowerCase().replace(/[^a-z0-9_]/g, "_") || "mapa1";
+            let tCode = `// Vygenerovaná samostatná dlaždice číslo ${activeTile} pro MSXgl\n`;
+            tCode += `const unsigned char tile_data_${activeTile}_${prefix}[] = {\n`;
+            let lines = [];
+            for(let r = 0; r < 8; r++) {
+                let bytes = [];
+                for(let c = 0; c < 8; c += 2) {
+                    let h = tiles[activeTile][r][c].toString(16).toUpperCase();
+                    let l = tiles[activeTile][r][c+1].toString(16).toUpperCase();
+                    bytes.push(`0x${h}${l}`);
+                }
+                lines.push("    " + bytes.join(', ') + (r === 7 ? '' : ','));
+            }
+            tCode += lines.join('\n') + `\n};\n`;
+            let blob = new Blob([tCode], {type: "text/plain;charset=utf-8"});
+            let link = document.createElement("a");
+            link.download = `dlazdice_${activeTile}_${prefix}.h`;
+            link.href = window.URL.createObjectURL(blob);
+            link.click();
+        }
+
+        function importSingleTileFromFile(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const text = e.target.result;
+                try {
+                    const tileRegex = /const\s+unsigned\s+char\s+[a-zA-Z0-9_]+\s*\[\s*\]\s*=\s*\{([\s\S]*?)\};/i;
+                    const tileMatch = tileRegex.exec(text);
+                    if (tileMatch && tileMatch[1]) {
+                        const byteVals = tileMatch[1].split(',')
+                            .map(b => b.trim().split('//')[0].trim())
+                            .filter(b => b.toLowerCase().startsWith('0x'))
+                            .map(b => parseInt(b, 16));
+                        if (byteVals.length === 32) {
+                            let bytePtr = 0;
+                            for (let r = 0; r < 8; r++) {
+                                for (let c = 0; c < 8; c += 2) {
+                                    let b = byteVals[bytePtr++];
+                                    tiles[activeTile][r][c] = (b >> 4) & 0x0F;
+                                    tiles[activeTile][r][c+1] = b & 0x0F;
+                                }
+                            }
+                            drawTileEditor();
+                            updateSingleTileThumb(activeTile);
+                            drawWorldMap();
+                            updateCExport();
+                            alert(`Dlaždice úspěšně nahrána do slotu ${activeTile}!`);
+                        } else {
+                            alert("Chyba: Data dlaždice musí obsahovat přesně 32 bajtů.");
+                        }
+                    } else {
+                        alert("V souboru nebyla nalezena platná struktura pole dlaždice.");
+                    }
+                } catch (err) { alert("Chyba parsování dlaždice: " + err.message); }
+            };
+            reader.readAsText(file);
+            setTimeout(() => { event.target.value = ''; }, 100);
+        }
+
+        function generateCHeaderCode() {
+            const prefix = document.getElementById('mapPrefixInput').value.trim().toLowerCase().replace(/[^a-z0-9_]/g, "_") || "mapa1";
+            let cCode = `// Vygenerovaný soubor ${prefix}_data.h srovnaný pro MSXgl\n`;
+            cCode += "#define MAP_WIDTH  32\n";
+            cCode += "#define MAP_HEIGHT 26\n";
+            cCode += "#define TOTAL_TILES 833\n\n";
+            cCode += `// --- PALETA PRO KOLO (${prefix.toUpperCase()}) V 0xGRB FORMÁTU ---\n`;
+            cCode += `const u16 G_Palette_${prefix}[] = {\n`;
+            let linesPalette = [];
+            msxColors.forEach((col, idx) => {
+                let msxHex = convertColorToMSXHex(col).toUpperCase();
+                let comma = idx < 15 ? "," : " ";
+                linesPalette.push(`    ${msxHex}${comma} // ${idx}`);
+            });
+            cCode += linesPalette.join("\n") + "\n};\n\n";
+            let decls = []; let cmds = [];
+            for(let t = 0; t < 833; t++) {
+                let used = worldMap.includes(t);
+                if(!used) {
+                    for(let r = 0; r < 8; r++) {
+                        for(let c = 0; c < 8; c++) { if(tiles[t][r][c] !== 0) used = true; }
+                    }
+                }
+                if(!used) continue;
+                let lines = [];
+                for(let r = 0; r < 8; r++) {
+                    let bytes = [];
+                    for(let c = 0; c < 8; c += 2) {
+                        let h = tiles[t][r][c].toString(16).toUpperCase();
+                        let l = tiles[t][r][c+1].toString(16).toUpperCase();
+                        bytes.push(`0x${h}${l}`);
+                    }
+                    lines.push("    " + bytes.join(', ') + (r === 7 ? '' : ','));
+                }
+                decls.push(`const unsigned char tile_data_${t}_${prefix}[] = {\n${lines.join('\n')}\n};`);
+                cmds.push(`    VDP_CommandWait(); VDP_CommandHMMC((const u8*)tile_data_${t}_${prefix}, ${t * 8}, 212, 8, 8);`);
+            }
+            cCode += `// --- DEFINICE GRAFICKÝCH DLAŽDIC PRO ${prefix.toUpperCase()} ---\n`;
+            cCode += decls.join("\n\n") + "\n\n";
+            cCode += `// --- POMOCNÁ FUNKCE PRO AUTOMATICKÉ NAHRÁNÍ VŠECH DLAŽDIC PRO ${prefix.toUpperCase()} ---\n`;
+            cCode += `void NahrajVsechnyDlazdice_${prefix}()\n{\n` + cmds.join("\n") + "\n}\n\n";
+            cCode += `// --- HERNÍ MAPA SVĚTA PRO ${prefix.toUpperCase()} (GRAFIKA 32x26) ---\n`;
+            cCode += `const unsigned char g_TestMap_${prefix}[MAP_WIDTH * MAP_HEIGHT] = {\n`;
+            let mapRows = [];
+            for(let r = 0; r < 26; r++) {
+                let rowCells = [];
+                for(let c = 0; c < 32; c++) { rowCells.push(worldMap[r * 32 + c]); }
+                mapRows.push("    " + rowCells.join(', ') + (r === 25 ? '' : ','));
+            }
+            cCode += mapRows.join("\n") + "\n};\n\n";
+            cCode += `// --- KOLIZNÍ MAPA PRO ${prefix.toUpperCase()} ---\n`;
+            cCode += `const unsigned char g_CollisionMap_${prefix}[MAP_WIDTH * MAP_HEIGHT] = {\n`;
+            let colRows = [];
+            for(let r = 0; r < 26; r++) {
+                let rowCells = [];
+                for(let c = 0; c < 32; c++) { rowCells.push(collisionMap[r * 32 + c]); }
+                colRows.push("    " + rowCells.join(', ') + (r === 25 ? '' : ','));
+            }
+            cCode += colRows.join("\n") + "\n};\n";
+            return cCode;
+        }
+
+        function downloadMapFile() {
+            updateCExport();
+            const prefix = document.getElementById('mapPrefixInput').value.trim().toLowerCase().replace(/[^a-z0-9_]/g, "_") || "mapa1";
+            let text = generateCHeaderCode();
+            let blob = new Blob([text], {type: "text/plain;charset=utf-8"});
+            let link = document.createElement("a");
+            link.download = `${prefix}_data.h`;
+            link.href = window.URL.createObjectURL(blob);
+            link.click();
+        }
+
+        function updateCExport() {
+            const out = document.getElementById('codeOutput');
+            if (out) out.value = generateCHeaderCode();
+        }
+
+        function importMapFromFile(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const text = e.target.result;
+                try {
+                    const palRegex = /const\s+u16\s+G_Palette_([a-zA-Z0-9_]+)\[\]\s*=\s*\{([\s\S]*?)\};/i;
+                    const palMatch = palRegex.exec(text);
+                    if (palMatch && palMatch[1] && palMatch[2]) {
+                        const detectedPrefix = palMatch[1].trim();
+                        document.getElementById('mapPrefixInput').value = detectedPrefix;
+                        const hexes = palMatch[2].split(',')
+                            .map(h => h.trim().split('//')[0].trim())
+                            .filter(h => h.toLowerCase().startsWith('0x'));
+                        hexes.forEach((hexVal, cIdx) => {
+                            if (cIdx < 16 && msxColorsData[cIdx]) {
+                                let g7 = parseInt(hexVal.charAt(2), 16) || 0;
+                                let r7 = parseInt(hexVal.charAt(3), 16) || 0;
+                                let b7 = parseInt(hexVal.charAt(4), 16) || 0;
+                                let r255 = Math.round((r7 * 255) / 7).toString(16).padStart(2, '0');
+                                let g255 = Math.round((g7 * 255) / 7).toString(16).padStart(2, '0');
+                                let b255 = Math.round((b7 * 255) / 7).toString(16).padStart(2, '0');
+                                msxColorsData[cIdx].hex = `#${r255}${g255}${b255}`;
+                            }
+                        });
+                        msxColors = msxColorsData.map(c => c.hex);
+                        msxColors.forEach((hex, i) => {
+                            msxRGB[i] = {
+                                r: parseInt(hex.slice(1,3), 16),
+                                g: parseInt(hex.slice(3,5), 16),
+                                b: parseInt(hex.slice(5,7), 16)
+                            };
+                        });
+                        tileThumbCache.clear();
+                        buildPaletteUI();
+                    }
+                    tiles = Array(833).fill(null).map(() => Array(8).fill(null).map(() => Array(8).fill(0)));
+                    const tileRegex = /const\s+unsigned\s+char\s+tile_data_(\d+)_([a-zA-Z0-9_]+)\[\]\s*=\s*\{([\s\S]*?)\};/g;
+                    let tMatch;
+                    while ((tMatch = tileRegex.exec(text)) !== null) {
+                        if (tMatch && tMatch[1] && tMatch[3]) {
+                            const tIdx = parseInt(tMatch[1], 10);
+                            const byteVals = tMatch[3].split(',')
+                                .map(b => b.trim().split('//')[0].trim())
+                                .filter(b => b.toLowerCase().startsWith('0x'))
+                                .map(b => parseInt(b, 16));
+                            if (tIdx >= 0 && tIdx < 833 && byteVals.length === 32) {
+                                let bytePtr = 0;
+                                for (let r = 0; r < 8; r++) {
+                                    for (let c = 0; c < 8; c += 2) {
+                                        let b = byteVals[bytePtr++];
+                                        tiles[tIdx][r][c] = (b >> 4) & 0x0F;
+                                        tiles[tIdx][r][c+1] = b & 0x0F;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    const mapRegex = /const\s+unsigned\s+char\s+g_TestMap_[a-zA-Z0-9_]+\s*\[[\s\S]*?\]\s*=\s*\{([\s\S]*?)\};/i;
+                    const mapMatch = mapRegex.exec(text);
+                    if (mapMatch && mapMatch[1]) {
+                        const vals = mapMatch[1].split(',')
+                            .map(v => v.trim().split('//')[0].trim())
+                            .map(v => parseInt(v, 10))
+                            .filter(v => !isNaN(v));
+                        if (vals.length === 32 * 26) {
+                            worldMap = vals;
+                        }
+                    }
+                    const colRegex = /const\s+unsigned\s+char\s+g_CollisionMap_[a-zA-Z0-9_]+\s*\[[\s\S]*?\]\s*=\s*\{([\s\S]*?)\};/i;
+                    const colMatch = colRegex.exec(text);
+                    if (colMatch && colMatch[1]) {
+                        const vals = colMatch[1].split(',')
+                            .map(v => v.trim().split('//')[0].trim())
+                            .map(v => parseInt(v, 10))
+                            .filter(v => !isNaN(v));
+                        if (vals.length === 32 * 26) {
+                            collisionMap = vals;
+                        }
+                    }
+                    updateTilesetUI();
+                    drawTileEditor();
+                    drawWorldMap();
+                    updateCExport();
+                    alert("Mapa z disku byla úspěšně nahrána a synchronizována!");
+                } catch (err) {
+                    alert("Chyba při parsování souboru mapy: " + err.message);
+                }
+            };
+            reader.readAsText(file);
+            setTimeout(() => { event.target.value = ''; }, 100);
+        }
+
+        window.addEventListener('mouseup', () => { 
+            if(isDrawingTile || isDrawingMap || isDrawing) { 
+                isDrawingTile = false; 
+                isDrawingMap = false;
+                isDrawing = false;
+                updateCExport();
+            }
+        });
+
+        const gridEl = document.getElementById('grid');
+        if (gridEl) {
+            for (let y = 0; y < 32; y++) {
+                for (let x = 0; x < 16; x++) {
+                    const pixel = document.createElement('div');
+                    pixel.classList.add('pixel');
+                    pixel.dataset.x = x;
+                    pixel.dataset.y = y;
+                    const onion = document.createElement('div');
+                    onion.className = 'onion-pixel';
+                    pixel.appendChild(onion);
+                    pixel.addEventListener('mousedown', () => { isDrawing = true; paintPixel(x, y); });
+                    pixel.addEventListener('mouseenter', () => { if (isDrawing) paintPixel(x, y); });
+                    gridEl.appendChild(pixel);
+                }
+            }
+        }
+
+        function paintPixel(x, y) {
+            if (currentColor) {
+                const yPart = y < 16 ? 0 : 16;
+                const partLabel = y < 16 ? "VRŠEK" : "SPODEK";
+                const nameKey = `${currentFrameIndex}_${yPart}_${currentColor.id}`;
+                if (!spriteNames[nameKey]) {
+                    let enteredName = prompt(`Nová barva (${currentColor.name}) na pozici [${partLabel}] pro Snímek ${currentFrameIndex + 1}!\nZadej název spritera:`);
+                    if (!enteredName || enteredName.trim() === "") {
+                        enteredName = `sprite_${yPart === 0 ? "vrsek" : "spodek"}_barva_${currentColor.id}`;
+                    }
+                    spriteNames[nameKey] = enteredName.trim().toLowerCase().replace(/[^a-z0-9_]/g, "_");
+                }
+                frames[currentFrameIndex][y][x] = currentColor.id;
+            } else {
+                frames[currentFrameIndex][y][x] = null;
+            }
+            renderGrid();
+            updateLayerButtons();
+            generateMSXCode();
+        }
+
+        function renderGrid() {
+            const onionToggle = document.getElementById('onion-toggle');
+            const showOnion = onionToggle ? onionToggle.checked : true;
+            const prevFrame = currentFrameIndex > 0 ? frames[currentFrameIndex - 1] : null;
+            for (let y = 0; y < 32; y++) {
+                for (let x = 0; x < 16; x++) {
+                    const cell = document.querySelector(`.pixel[data-x="${x}"][data-y="${y}"]`);
+                    if(!cell) continue;
+                    const onionCell = cell.querySelector('.onion-pixel');
+                    const colorId = frames[currentFrameIndex][y][x];
+                    if (colorId !== null && colorId !== undefined) {
+                        cell.style.backgroundColor = msxColors[colorId];
+                    } else {
+                        cell.style.backgroundColor = 'transparent';
+                    }
+                    if (showOnion && prevFrame && prevFrame[y][x] !== null && (colorId === null || colorId === undefined)) {
+                        onionCell.style.backgroundColor = "rgba(255,255,255,0.25)";
+                    } else {
+                        onionCell.style.backgroundColor = 'transparent';
+                    }
+                }
+            }
+            updateFrameButtons();
+        }
+
+        function mirrorEntireFrame() {
+            const currentFrame = frames[currentFrameIndex];
+            for (let y = 0; y < 32; y++) {
+                for (let x = 0; x < 8; x++) {
+                    const temp = currentFrame[y][x];
+                    currentFrame[y][x] = currentFrame[y][15 - x];
+                    currentFrame[y][15 - x] = temp;
+                }
+            }
+            renderGrid();
+            generateMSXCode();
+        }
+
+        function clearGrid() {
+            frames[currentFrameIndex] = createEmptyFrameData();
+            renderGrid();
+            updateLayerButtons();
+            generateMSXCode();
+        }
+
+        function updateFrameButtons() {
+            const container = document.getElementById('frame-buttons');
+            if(!container) return;
+            container.innerHTML = '';
+            frames.forEach((_, idx) => {
+                const btn = document.createElement('button');
+                btn.innerText = idx + 1;
+                btn.className = idx === currentFrameIndex ? 'active' : '';
+                btn.style.padding = "4px 8px";
+                btn.style.marginRight = "2px";
+                btn.addEventListener('click', () => {
+                    currentFrameIndex = idx;
+                    updateFrameButtons();
+                    renderGrid();
+                    updateLayerButtons();
+                    generateMSXCode();
+                });
+                container.appendChild(btn);
+            });
+        }
+
+        function addFrame() {
+            frames.push(createEmptyFrameData());
+            currentFrameIndex = frames.length - 1;
+            updateFrameButtons();
+            renderGrid();
+            updateLayerButtons();
+            generateMSXCode();
+        }
+
+        function deleteCurrentFrame() {
+            if (frames.length <= 1) return;
+            frames.splice(currentFrameIndex, 1);
+            currentFrameIndex = Math.max(0, currentFrameIndex - 1);
+            updateFrameButtons();
+            renderGrid();
+            updateLayerButtons();
+            generateMSXCode();
+        }
+
+        function updateLayerButtons() {
+            const btnContainer = document.getElementById('layer-buttons');
+            if(!btnContainer) return;
+            btnContainer.innerHTML = '';
+            const usedInParts = { 0: new Set(), 16: new Set() };
+            const f = frames[currentFrameIndex];
+            for(let y=0; y<32; y++) {
+                for(let x=0; x<16; x++) {
+                    if (f[y][x] !== null && f[y][x] !== undefined) {
+                        const yPart = y < 16 ? 0 : 16;
+                        usedInParts[yPart].add(f[y][x]);
+                    }
+                }
+            }
+            if (usedInParts[0].size === 0 && usedInParts[16].size === 0) {
+                btnContainer.innerHTML = '<span style="color:#666; font-size:12px; padding: 5px;">Zatím žádné barevné vrstvy. Začni kreslit!</span>';
+                return;
+            }
+            [0, 16].forEach(yPart => {
+                if (usedInParts[yPart].size > 0) {
+                    const header = document.createElement('div');
+                    header.style.fontSize = '12px';
+                    header.style.color = '#ffaa00';
+                    header.style.margin = '5px 0';
+                    header.style.fontWeight = 'bold';
+                    header.innerText = yPart === 0 ? "--- VRŠEK (Řádky 0-15) ---" : "--- SPODEK (Řádky 16-31) ---";
+                    btnContainer.appendChild(header);
+                    Array.from(usedInParts[yPart]).forEach(colorId => {
+                        if(colorId === 0) return;
+                        const cObj = msxColorsData.find(c => c.id === colorId);
+                        if(!cObj) return;
+                        const nameKey = `${currentFrameIndex}_${yPart}_${colorId}`;
+                        const sName = spriteNames[nameKey] || "neznámý";
+                        const row = document.createElement('div');
+                        row.classList.add('layer-row');
+                        row.style.borderLeft = `5px solid ${cObj.hex}`;
+                        row.innerHTML = `
+                            <span><strong>${sName}</strong> <small style="color:#aaa;">(${cObj.name})</small></span>
+                            <button onclick="renameSpriteLayer(${yPart}, ${colorId})" style="padding:2px 8px; font-size:11px; background:#444; color:#fff; border:none; cursor:pointer;">Přejmenovat</button>
+                        `;
+                        btnContainer.appendChild(row);
+                    });
+                }
+            });
+        }
+
+        function renameSpriteLayer(yPart, colorId) {
+            const nameKey = `${currentFrameIndex}_${yPart}_${colorId}`;
+            const currentName = spriteNames[nameKey];
+            let newName = prompt(`Zadej nový název pro tuto vrstvu:`, currentName);
+            if (newName && newName.trim() !== "") {
+                spriteNames[nameKey] = newName.trim().toLowerCase().replace(/[^a-z0-9_]/g, "_");
+                updateLayerButtons();
+                generateMSXCode();
+            }
+        }
+
+        function importSpriteFromFile(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const code = e.target.result;
+                try {
+                    const palRegex = /const\s+u16\s+G_Palette_[a-zA-Z0-9_]+\s*\[\s*\]\s*=\s*\{([\s\S]*?)\};/i;
+                    const palMatch = palRegex.exec(code);
+                    if (palMatch && palMatch[1]) {
+                        const hexes = palMatch[1].split(',')
+                            .map(h => h.trim().split('//')[0].trim()) 
+                            .filter(h => h.toLowerCase().startsWith('0x'));
+                        hexes.forEach((hexVal, cIdx) => {
+                            if (cIdx < 16 && msxColorsData[cIdx]) {
+                                let g7 = parseInt(hexVal.charAt(2), 16) || 0;
+                                let r7 = parseInt(hexVal.charAt(3), 16) || 0;
+                                let b7 = parseInt(hexVal.charAt(4), 16) || 0;
+                                let r255 = Math.round((r7 * 255) / 7).toString(16).padStart(2, '0');
+                                let g255 = Math.round((g7 * 255) / 7).toString(16).padStart(2, '0');
+                                let b255 = Math.round((b7 * 255) / 7).toString(16).padStart(2, '0');
+                                msxColorsData[cIdx].hex = `#${r255}${g255}${b255}`;
+                            }
+                        });
+                        msxColors = msxColorsData.map(c => c.hex);
+                        msxColors.forEach((hex, i) => {
+                            msxRGB[i] = {
+                                r: parseInt(hex.slice(1,3), 16),
+                                g: parseInt(hex.slice(3,5), 16),
+                                b: parseInt(hex.slice(5,7), 16)
+                            };
+                        });
+                        tileThumbCache.clear();
+                        buildPaletteUI();
+                    }
+                    const regex = /const\s+unsigned\s+char\s+G_Sprite_([a-z0-9_]+)_frame(\d+)\[\]\s*=\s*\{([\s\S]*?)\};/g;
+                    let match; let maxFrameIdx = 0; let parsedLayers = [];
+                    while ((match = regex.exec(code)) !== null) {
+                        const fullName = match[1]; 
+                        const frameNum = parseInt(match[2], 10) - 1; 
+                        const byteText = match[3];
+                        const bytes = byteText.split(',').map(b => b.trim().split('//')[0].trim()).filter(b => b.toLowerCase().startsWith('0x')).map(b => parseInt(b, 16));
+                        if (bytes.length < 32) continue;
+                        maxFrameIdx = Math.max(maxFrameIdx, frameNum);
+                        let yPart = 0; let cleanName = fullName;
+                        if (fullName.startsWith("vrsek_")) { yPart = 0; cleanName = fullName.substring(6); }
+                        else if (fullName.startsWith("spodek_")) { yPart = 16; cleanName = fullName.substring(7); }
+                        parsedLayers.push({ fullName: fullName, cleanName: cleanName, yPart: yPart, frame: frameNum, bytes: bytes });
+                    }
+                    if (parsedLayers.length > 0) {
+                        frames = []; spriteNames = {};
+                        for (let i = 0; i <= maxFrameIdx; i++) { frames.push(createEmptyFrameData()); }
+                        parsedLayers.forEach((layer, idx) => {
+                            let colorId = 8;
+                            const numMatch = layer.cleanName.match(/_barva_(\d+)/);
+                            if (numMatch) { 
+                                colorId = parseInt(numMatch[1], 10); 
+                                layer.cleanName = layer.cleanName.replace(`_barva_${colorId}`, ""); 
+                            } else { 
+                                colorId = (idx % 14) + 2; 
+                            }
+                            const nameKey = `${layer.frame}_${layer.yPart}_${colorId}`;
+                            spriteNames[nameKey] = layer.cleanName;
+                            const blocks = [
+                                { xStart: 0, yStart: layer.yPart }, { xStart: 0, yStart: layer.yPart + 8 },
+                                { xStart: 8, yStart: layer.yPart }, { xStart: 8, yStart: layer.yPart + 8 }
+                            ];
+                            let byteIdx = 0;
+                            blocks.forEach(b => {
+                                for (let y = b.yStart; y < b.yStart + 8; y++) {
+                                    let byteVal = layer.bytes[byteIdx++];
+                                    for (let x = b.xStart; x < b.xStart + 8; x++) {
+                                        if ((byteVal & (1 << (7 - (x - b.xStart)))) !== 0) {
+                                            frames[layer.frame][y][x] = colorId;
+                                        }
+                                    }
+                                }
+                            });
+                        });
+                        currentFrameIndex = 0;
+                        renderGrid();
+                        updateLayerButtons();
+                        generateMSXCode();
+                        restartAnimation();
+                        alert("Postava z disku byla úspěšně nahrána a rekonstruována!");
+                    } else {
+                        alert("V souboru nebyla nalezena platná struktura MSXgl spritů.");
+                    }
+                } catch (err) {
+                    alert("Chyba při parsování souboru postav: " + err.message);
+                }
+            };
+            reader.readAsText(file);
+            setTimeout(() => { event.target.value = ''; }, 100);
+        }
+
+        function generateMSXCode() {
+            const output = document.getElementById('output');
+            if (!output) return;
+            let activeCombinations = [];
+            frames.forEach((f, fIdx) => {
+                [0, 16].forEach(yPart => {
+                    let presentColors = new Set();
+                    for (let y = yPart; y < yPart + 16; y++) {
+                        for (let x = 0; x < 16; x++) {
+                            if (f[y][x] !== null && f[y][x] !== undefined && f[y][x] !== 0) {
+                                presentColors.add(f[y][x]);
+                            }
+                        }
+                    }
+                    Array.from(presentColors).sort((a, b) => a - b).forEach(colorId => {
+                        activeCombinations.push({ fIdx: fIdx, yPart: yPart, colorId: colorId });
+                    });
+                });
+            });
+            if (activeCombinations.length === 0) {
+                output.value = "// Namaluj něco barevného na vysoké plátno...";
+                return;
+            }
+            let finalCode = `/* =========================================================================\n`;
+            finalCode += `   ČISTÁ DATA SPRITŮ PRO VYSOKOU POSTAVU (16x32 rozsekaná na 16x16)\n`;
+            finalCode += `   ========================================================================= */\n\n`;
+            [0, 16].forEach(yPart => {
+                activeCombinations.filter(c => c.yPart === yPart).forEach(comb => {
+                    const nameKey = `${comb.fIdx}_${comb.yPart}_${comb.colorId}`;
+                    const rawName = spriteNames[nameKey] || `vrstva_${comb.colorId}`;
+                    const prefix = comb.yPart === 0 ? "vrsek_" : "spodek_";
+                    const cleanCName = prefix + rawName + `_barva_${comb.colorId}`;
+                    const f = frames[comb.fIdx];
+                    const blocks = [
+                        { xStart: 0, yStart: comb.yPart }, { xStart: 0, yStart: comb.yPart + 8 },
+                        { xStart: 8, yStart: comb.yPart }, { xStart: 8, yStart: comb.yPart + 8 }
+                    ];
+                    let bytes = [];
+                    blocks.forEach(b => {
+                        for (let y = b.yStart; y < b.yStart + 8; y++) {
+                            let byteVal = 0;
+                            for (let x = b.xStart; x < b.xStart + 8; x++) {
+                                if (f[y][x] === comb.colorId) {
+                                    byteVal |= (1 << (7 - (x - b.xStart)));
+                                }
+                            }
+                            bytes.push("0x" + byteVal.toString(16).toUpperCase().padStart(2, '0'));
+                        }
+                    });
+                    finalCode += `// Snímek: ${comb.fIdx + 1} | Část: ${comb.yPart === 0 ? "VRŠEK" : "SPODEK"}\n`;
+                    finalCode += `const unsigned char G_Sprite_${cleanCName}_frame${comb.fIdx + 1}[] = {\n    `;
+                    for(let i = 0; i < bytes.length; i++) {
+                        finalCode += bytes[i];
+                        if (i < bytes.length - 1) {
+                            finalCode += ", ";
+                            if ((i + 1) % 8 === 0) finalCode += "\n    ";
+                        }
+                    }
+                    finalCode += "\n};\n\n";
+                });
+            });
+            finalCode += `/* =========================================================================\n`;
+            finalCode += `   INDEXOVANÁ PALETA PRO SOUBOR S POSTAVOU (Čistá autonomní paleta tohoto kola)\n`;
+            finalCode += `   ========================================================================= */\n`;
+            const mapPrefix = document.getElementById('mapPrefixInput') ? document.getElementById('mapPrefixInput').value.trim().toLowerCase().replace(/[^a-z0-9_]/g, "_") : "mapa1";
+            finalCode += `// Formát MSXgl: 0xGRB (G=Zelená, R=Červená, B=Modrá v rozsahu 0 až 7)\n`;
+            finalCode += `const u16 G_Palette_${mapPrefix}[] = {\n`;
+            let linesPalette = [];
+            msxColorsData.forEach((colorObj, idx) => {
+                let msxHex = convertColorToMSXHex(colorObj.hex).toUpperCase();
+                let comma = idx < 15 ? "," : " ";
+                linesPalette.push(`    ${msxHex}${comma} // Index ${idx}: ${colorObj.name}`);
+            });
+            finalCode += linesPalette.join("\n") + "\n};\n";
+            output.value = finalCode;
+        }
+
+        function downloadAsHFile() {
+            generateMSXCode();
+            const codeText = document.getElementById('output').value;
+            if (!codeText || codeText.trim() === "" || codeText.startsWith("// Namaluj")) {
+                alert("Nelze stáhnout prázdný soubor! Nejdříve na plátno něco namaluj.");
+                return;
+            }
+            let filename = prompt("Zadej název souboru spritů postav:", "chodic");
+            if (!filename || filename.trim() === "") filename = "chodic";
+            filename = filename.trim().toLowerCase().replace(/[^a-z0-9_]/g, "_") + ".h";
+            const blob = new Blob([codeText], { type: "text/plain;charset=utf-8" });
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function tickAnimation() {
+            const canvas = document.getElementById('preview');
+            if(!canvas) return;
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, 64, 128);
+            if (frames.length === 0) return;
+            if (previewFrame >= frames.length) previewFrame = 0;
+            const f = frames[previewFrame];
+            for (let y = 0; y < 32; y++) {
+                for (let x = 0; x < 16; x++) {
+                    if (f[y][x] !== null && f[y][x] !== undefined) {
+                        const matchedColor = msxColorsData.find(c => c.id === f[y][x]);
+                        ctx.fillStyle = matchedColor ? matchedColor.hex : '#000000';
+                        ctx.fillRect(x * 4, y * 4, 4, 4);
+                    }
+                }
+            }
+            previewFrame = (previewFrame + 1) % frames.length;
+        }
+
+        function restartAnimation() {
+            clearInterval(animInterval);
+            const speedInput = document.getElementById('anim-speed');
+            const speed = speedInput ? parseInt(speedInput.value, 10) : 200;
+            animInterval = setInterval(tickAnimation, speed || 200);
+        }
+
+        // === INICIALIZACE ===
+        initMapCanvas();
+        buildPaletteUI();
+        updateTilesetUI();
+        drawTileEditor();
+        drawWorldMap();
+        updateCExport();
+        renderGrid();
+        updateLayerButtons();
+        generateMSXCode();
+        restartAnimation();
+    </script>
+</body>
+</html>

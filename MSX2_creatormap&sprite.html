@@ -1,0 +1,1806 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<title>MSX2 SCREEN 5 STUDIO v5.42</title>
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:#0d1015;color:#cfd6e4;font:11px/1.3 "Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+header{display:flex;align-items:center;gap:6px;padding:2px 6px;background:#12171f;border-bottom:1px solid #222a35;flex:0 0 auto;z-index:10}
+header b{color:#7fd3ff;font-size:11px}
+.tabs{display:flex;gap:3px;margin-left:6px}
+.tabs button{padding:2px 6px;font-size:10px}
+main{flex:1 1 auto;min-height:0;padding:3px;display:flex;gap:0;overflow:hidden;flex-direction:column}
+.tab{display:none;height:100%;width:100%}
+.tab.active{display:flex}
+.col{min-height:0;display:flex;flex-direction:column;gap:3px;position:relative}
+.col.center{flex:1 1 auto;min-width:200px;overflow:hidden;display:flex;flex-direction:column}
+.panel{background:#151a22;border:1px solid #232b37;border-radius:3px;padding:3px;flex:0 0 auto}
+.panel.grow{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+h3{margin:0 0 2px;font-size:9px;text-transform:uppercase;letter-spacing:.5px;color:#7fd3ff}
+button{background:#212936;color:#dbe3ef;border:1px solid #303a48;border-radius:2px;padding:2px 4px;cursor:pointer;font:9px inherit;white-space:nowrap}
+button:hover{background:#2b3543}
+button.on{background:#12406e;border-color:#4aa3ff;color:#dff0ff}
+button.warn{border-color:#7a3030;background:#3a1d1d}
+button.tw-active{background:#2a6; color:#000; font-weight:bold; border-color:#4f4;}
+.row button{flex:1;min-width:0}
+input,select,textarea{background:#0f141b;color:#dbe3ef;border:1px solid #2b3441;border-radius:2px;padding:1px 3px;font:9px inherit;min-width:0}
+canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
+.row{display:flex;gap:2px;align-items:center;flex-wrap:wrap;margin-top:2px}
+.dim{color:#7d8798;font-size:9px}
+.mono{font-family:ui-monospace,Consolas,monospace}
+.sws{display:grid;grid-template-columns:repeat(4,1fr);gap:2px}
+.sw{aspect-ratio:1;border:1px solid #000;border-radius:2px;cursor:pointer;position:relative}
+.sw span{position:absolute;left:1px;top:0;font-size:7px;text-shadow:0 0 2px #000,0 0 2px #fff}
+.sw.sel{outline:2px solid #4aa3ff;outline-offset:1px}
+.presets{display:grid;grid-template-columns:repeat(16,1fr);gap:1px;margin-top:2px}
+.presets div{aspect-ratio:1;border:1px solid #000;cursor:pointer;border-radius:1px}
+.colbtns{display:grid;grid-template-columns:1fr 1fr;gap:3px}
+.colbtns button{display:flex;gap:3px;align-items:center;padding:3px 4px;font-size:10px;text-align:left}
+.chip{width:12px;height:12px;border-radius:2px;flex:0 0 auto;border:1px solid #0008}
+.worldbar{display:flex;gap:3px;align-items:center;flex-wrap:wrap}
+.worldwrap{flex:1 1 auto;min-height:100px;overflow:auto;display:flex;align-items:flex-start;justify-content:center;background:#0a0d12;border:1px solid #232b37;border-radius:3px;padding:2px;position:relative}
+.stack{position:relative;line-height:0}
+.stack canvas:last-child{position:absolute;left:0;top:0}
+.pickwrap{flex:1 1 auto;min-height:60px;max-height:100px;overflow:auto;background:#0f141b;border:1px solid #232b37;border-radius:2px}
+.edwrap{display:flex;justify-content:center;padding:2px 0}
+.frames{max-height:100px;overflow:auto;display:flex;flex-direction:column;gap:1px}
+.frames button{font-size:9px}
+.lvls{max-height:80px;overflow:auto;display:flex;flex-direction:column;gap:1px}
+pre{margin:0;max-height:300px;overflow:auto;background:#0b0f14;border:1px solid #232b37;border-radius:2px;padding:4px;font:11px/1.4 ui-monospace,Consolas,monospace;color:#9fd7a8;white-space:pre}
+footer{flex:0 0 auto;display:flex;gap:6px;align-items:center;padding:1px 4px;background:#12171f;border-top:1px solid #222a35;font-size:9px;color:#8b95a6}
+details summary{cursor:pointer;color:#7fd3ff;font-size:9px}
+.badge{background:#0f141b;border:1px solid #2b3441;border-radius:2px;padding:1px 3px;font-size:8px}
+.sp{flex:1 1 auto}
+label.ck{display:flex;gap:2px;align-items:center;font-size:9px;color:#a9b4c4}
+.resize-handle{position:absolute;z-index:1000;background:transparent}
+.resize-handle:hover,.resize-handle.active{background:#4aa3ff88}
+.resize-handle.right{top:0;bottom:0;width:8px;cursor:col-resize;right:-4px}
+.resize-handle.left{top:0;bottom:0;width:8px;cursor:col-resize;left:-4px}
+.resize-handle.bottom{left:0;right:0;height:8px;cursor:row-resize;bottom:-4px}
+body.resizing{cursor:col-resize !important;user-select:none;-webkit-user-select:none}
+body.resizing-v{cursor:row-resize !important;user-select:none;-webkit-user-select:none}
+#colorPicker{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#1a1f28;border:2px solid #4aa3ff;border-radius:6px;padding:10px;z-index:2000;box-shadow:0 4px 20px rgba(0,0,0,.8);min-width:260px}
+#colorPicker h4{margin:0 0 6px;color:#7fd3ff;font-size:11px}
+#cpSV{width:220px;height:200px;cursor:crosshair;border:1px solid #333;border-radius:3px;display:block}
+#cpHue{width:220px;height:18px;cursor:pointer;border:1px solid #333;border-radius:3px;display:block;margin-top:4px}
+#cpPrev{width:40px;height:40px;border:1px solid #000;border-radius:3px;flex:0 0 auto}
+#cpInfo{font-size:9px;color:#9fb0c6;margin-left:8px}
+.cp-row{display:flex;gap:4px;align-items:center;margin:4px 0}
+.cp-row label{width:10px;font-size:9px;color:#9fb0c6}
+.cp-row input[type=number]{width:48px;font-size:9px}
+.cp-row input[type=text]{flex:1;font-size:9px}
+.cp-btns{display:flex;gap:4px;justify-content:flex-end;margin-top:6px}
+.cp-btns button{padding:3px 8px;font-size:10px}
+.cp-close{position:absolute;top:3px;right:5px;background:none;border:none;color:#7d8798;cursor:pointer;font-size:13px}
+.cp-close:hover{color:#fff}
+.sprite-grid-container{position:relative;border:4px solid #444;background:#000;display:grid;grid-template-columns:repeat(16,14px);grid-template-rows:repeat(32,14px);width:fit-content;user-select:none;margin:10px auto}
+.sprite-pixel{width:14px;height:14px;border:1px solid #222;box-sizing:border-box;cursor:pointer;background-color:transparent;position:relative;z-index:2}
+.sprite-onion{position:absolute;top:0;left:0;right:0;bottom:0;pointer-events:none;z-index:1}
+.sprite-grid-container::before{content:'';position:absolute;top:0;bottom:0;left:50%;border-left:2px dashed #ff0000;pointer-events:none;z-index:3}
+.sprite-grid-container::after{content:'';position:absolute;left:0;right:0;top:50%;border-top:4px solid #ff3333;pointer-events:none;z-index:3}
+#output{width:100%;height:150px;background:#000;color:#0f0;font:10px monospace;border:1px solid #333;padding:4px;box-sizing:border-box;resize:vertical;}
+#mapOutput{width:100%;height:200px;background:#000;color:#0f0;font:10px monospace;border:1px solid #333;padding:4px;box-sizing:border-box;resize:vertical;}
+.layer-row{display:flex;align-items:center;justify-content:space-between;background:#0f141b;padding:4px 8px;border-radius:3px;margin-bottom:3px;border-left:4px solid #444}
+.layer-row button{padding:2px 6px;font-size:9px}
+#twGeneratorWindow{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#2b2b2b;border:2px solid #888;border-radius:6px;padding:15px;z-index:3000;color:white;max-height:90vh;overflow:auto;min-width:700px;}
+#twGeneratorWindow button{margin:2px;}
+#twColorPalette div{display:inline-block;width:24px;height:24px;margin:2px;cursor:pointer;border:1px solid #666;}
+#twKeyboard button{width:32px;height:32px;margin:2px;color:white;border:1px solid #555;cursor:pointer;}
+#twGlyphGrid{display:flex;justify-content:center;margin-top:10px;}
+.spacingControl{display:inline-block;margin-left:10px;padding:2px 6px;background:#1a1f28;border:1px solid #303a48;border-radius:2px;}
+.spacingControl button{width:24px;padding:1px 4px;}
+.spacingValue{display:inline-block;min-width:20px;text-align:center;font-weight:bold;color:#ff0;font-size:9px;}
+.headerZoom{display:inline-flex;align-items:center;gap:3px;margin-left:10px;padding:1px 4px;background:#1a1f28;border:1px solid #303a48;border-radius:2px;}
+.headerZoom button{width:22px;padding:1px 4px;}
+.headerZoom .badge{margin:0 2px;}
+</style>
+</head>
+<body>
+<header>
+  <b>MSX2 SCREEN 5 STUDIO</b><span class="dim">v5.42</span>
+  <div class="tabs">
+    <button id="tabBtnWorld" class="on">🗺️ <span data-i18n="tab_world">Svět</span></button>
+    <button id="tabBtnSprite">👾 <span data-i18n="tab_sprite">Sprity</span></button>
+  </div>
+  <div class="sp"></div>
+  
+  <select id="langSelect" style="background:#0f141b;color:#dbe3ef;border:1px solid #2b3441;border-radius:2px;padding:1px 3px;font:9px inherit;">
+    <option value="cz">🇨🇿 CZ</option>
+    <option value="en">🇬🇧 EN</option>
+    <option value="fr">🇫🇷 FR</option>
+  </select>
+
+  <label class="ck" style="margin-right:6px"><input type="checkbox" id="ckGrid" checked><span data-i18n="grid">mřížka</span></label>
+  <div class="headerZoom">
+    <button id="zOut">−</button>
+    <span class="badge" id="zVal">2.5×</span>
+    <button id="zIn">＋</button>
+    <input id="zCustom" type="number" min="0.5" max="5" step="0.25" value="2.5" style="width:46px">
+    <button id="zFit" style="padding:1px 6px;" data-i18n="fit">Fit</button>
+  </div>
+  
+  <button id="btnUndo">↩</button>
+  <button id="btnRedo">↪</button>
+  <button id="btnSound">🔇</button>
+  <span class="badge" id="saveInfo">💾</span>
+</header>
+<main>
+<section id="tabWorld" class="tab active">
+  <aside class="col" id="colLeft" style="width:160px;flex:0 0 160px;">
+    <div class="resize-handle right" data-target="colLeft" data-dir="h"></div>
+    <div id="palSlotWorld"></div>
+    <div class="panel">
+      <h3 data-i18n="project">📁 Projekt</h3>
+      <div class="lvls" id="lvlList" style="margin-top:2px"></div>
+      <div class="row"><span class="dim" data-i18n="prefix">Prefix:</span><input id="lvlName" style="flex:1" placeholder="mapa1"></div>
+      <div class="row"><button id="lvlAdd">＋</button><button id="lvlDel" class="warn">✕</button></div>
+      <div class="row" style="margin-top:4px"><button id="lvlNew" class="warn" style="flex:1" data-i18n="new_project">🗑 Nový projekt</button></div>
+    </div>
+  </aside>
+  <div class="col center" id="colCenter">
+    <div class="worldwrap" id="worldWrap" style="flex:1 1 auto; min-height:100px; position:relative;">
+      <div class="stack" id="worldStack">
+        <canvas id="cvWorld" width="256" height="208"></canvas>
+        <canvas id="cvWorldOv"></canvas>
+      </div>
+      <div class="resize-handle bottom" data-target="worldWrap" data-dir="v"></div>
+    </div>
+    <div class="panel grow" style="flex:0 0 auto; max-height:180px; overflow:hidden;">
+      <h3><span data-i18n="tiles">🧱 Dlaždice (0–832)</span> <span class="dim"><span data-i18n="selected">vybrán</span> <b id="tileSelLbl">6</b></span></h3>
+      <div class="row" style="margin:0 0 2px">
+        <span class="dim" data-i18n="idx">Idx:</span><input id="tileGo" type="number" min="0" max="832" style="width:45px">
+        <button id="tileGoBtn" style="min-width:26px">↵</button>
+        <button id="modeGfx" class="on" style="min-width:60px" data-i18n="mode_gfx">🖼 Grafika</button>
+        <button id="modeCol" style="min-width:60px" data-i18n="mode_col">⚠️ Kolize</button>
+        <div class="sp"></div>
+        <button id="btnOptimizeTiles" style="min-width:80px" data-i18n="optimize_tiles">🧹 Optimalizovat</button>
+        <button id="mapLoad" style="flex:1" data-i18n="load_map">📥 Nahrát mapu</button>
+        <button id="mapSave" style="flex:1" data-i18n="save_map">💾 Uložit mapu</button>
+      </div>
+      <div class="row" style="margin:2px 0">
+        <button id="btnTwFontGen" data-i18n="font">🔤 Font</button>
+        <button id="btnTwMode" data-i18n="type_text">⌨️ Psát text</button>
+        <button id="btnTwDone" class="tw-active" style="display:none;" data-i18n="done">✅ Hotovo</button>
+        
+        <span class="spacingControl" id="twSpacingControls" style="display:none;">
+          <span data-i18n="spacing">Mezera:</span>
+          <button id="twDecSpacing">-</button>
+          <span id="twSpacingVal" class="spacingValue">1</span>
+          <button id="twIncSpacing">+</button>
+          px
+        </span>
+        
+        <span class="spacingControl" id="twLineSpacingControls" style="display:none;">
+          <span data-i18n="line">Řádek:</span>
+          <button id="twDecLineSpacing">-</button>
+          <span id="twLineSpacingVal" class="spacingValue">6</span>
+          <button id="twIncLineSpacing">+</button>
+          px
+        </span>
+      </div>
+      <div class="pickwrap" id="pickWrap" style="flex:1;min-height:60px;"><canvas id="cvPick"></canvas></div>
+    </div>
+  </div>
+  <aside class="col" id="colRight" style="width:220px;flex:0 0 220px;">
+    <div class="resize-handle left" data-target="colRight" data-dir="h"></div>
+    <div class="panel">
+      <h3><span data-i18n="tile_8x8">🔍 Dlaždice 8×8</span> <span class="dim" id="tileIdxLbl">6</span></h3>
+      <div class="edwrap"><canvas id="cvTile"></canvas></div>
+      <div class="row"><button id="tileClear" class="warn">🧽</button><button id="tileMirH">↔</button><button id="tileMirV">↕</button></div>
+      <div class="row"><span class="dim" data-i18n="clone_to">Klon do:</span><input id="tileCloneTo" type="number" min="0" max="832" style="width:45px"><button id="tileClone">📄</button></div>
+      <div class="row"><button id="tileLoad" data-i18n="load_tile">📥 Nahrát dlaždici</button><button id="tileSave" data-i18n="save_tile">💾 Uložit dlaždici</button></div>
+    </div>
+    <div class="panel">
+      <h3 data-i18n="collision">⚠️ Kolize 0–9</h3>
+      <div class="colbtns" id="colBtns"></div>
+    </div>
+    <div class="panel grow">
+      <h3 data-i18n="map_code">📜 Náhled C kódu mapy</h3>
+      <textarea id="mapOutput" readonly></textarea>
+      <div class="row" style="margin-top:4px"><button id="copyMapCode" data-i18n="copy">📋 Kopírovat</button></div>
+    </div>
+  </aside>
+</section>
+<section id="tabSprite" class="tab">
+  <aside class="col" id="colLeftSpr" style="width:160px;flex:0 0 160px;">
+    <div class="resize-handle right" data-target="colLeftSpr" data-dir="h"></div>
+    <div id="palSlotSprite"></div>
+    <div class="panel">
+      <h3><span data-i18n="frames">🎞️ Snímky</span> <span class="dim" id="frCount">1/16</span></h3>
+      <div class="frames" id="frList"></div>
+      <div class="row"><span class="dim" data-i18n="name">Název:</span><input id="frName" style="flex:1"></div>
+      <div class="row"><button id="frAdd">＋</button><button id="frDup">⧉</button><button id="frUp">↑</button><button id="frDown">↓</button><button id="frDel" class="warn">✕</button></div>
+      <label class="ck" style="margin-top:4px"><input type="checkbox" id="ckOnion">👻 Onion skin</label>
+    </div>
+    <div class="panel">
+      <h3 data-i18n="sprite_project">📁 Projekt spritů</h3>
+      <div class="row"><span class="dim" data-i18n="name">Název:</span><input id="sprName" style="flex:1" placeholder="hrdina"></div>
+      <div class="row"><button id="sprLoad" data-i18n="load_h">📥 Nahrát *.h</button><button id="sprSave" data-i18n="save_h">💾 Uložit *.h</button></div>
+      <div class="row" style="margin-top:4px"><button id="sprNew" class="warn" style="flex:1" data-i18n="new_project">🗑 Nový projekt</button></div>
+      <div class="row"><button id="sprMirror" data-i18n="mirror">↔️ Zrcadlit</button><button id="sprClear" class="warn" data-i18n="clear_frame">🗑 Vymazat snímek</button></div>
+    </div>
+  </aside>
+  <div class="col center" id="colCenterSpr">
+    <div class="panel worldbar"><span class="dim" data-i18n="draw_hint">Levý klik = kreslit · Pravý = pipeta · 0-9 = barva</span></div>
+    <div class="worldwrap" style="flex-direction:column;align-items:center;padding:10px;">
+      <div class="sprite-grid-container" id="spriteGrid"></div>
+    </div>
+  </div>
+  <aside class="col" id="colRightSpr" style="width:240px;flex:0 0 240px;">
+    <div class="resize-handle left" data-target="colRightSpr" data-dir="h"></div>
+    <div class="panel">
+      <h3><span data-i18n="preview">▶️ Náhled</span> <span class="dim" id="prevZoomLbl">4×</span></h3>
+      <div class="edwrap"><canvas id="cvPrev" width="64" height="128"></canvas></div>
+      <div class="row"><button id="prevPlay">⏸</button><button id="prevZoomOut">−</button><button id="prevZoomIn">＋</button></div>
+      <div class="row"><span class="dim" data-i18n="ms">ms:</span><input id="prevSpeed" type="number" min="40" max="2000" step="20" value="160" style="width:50px"></div>
+    </div>
+    <div class="panel">
+      <h3 data-i18n="sprite_labels">🏷️ Jmenovky spritů</h3>
+      <div id="layer-buttons" style="max-height:150px;overflow:auto;"></div>
+    </div>
+    <div class="panel grow">
+      <h3 data-i18n="sprite_code">📜 Náhled C kódu spritů</h3>
+      <textarea id="output" readonly></textarea>
+      <div class="row" style="margin-top:4px"><button id="copyCode" data-i18n="copy">📋 Kopírovat</button></div>
+    </div>
+  </aside>
+</section>
+</main>
+<footer>
+  <span id="stPos">–</span><span id="stTile">–</span><span id="stCol">–</span>
+  <div class="sp"></div>
+  <span class="dim" id="footerHint" data-i18n="footer_hint">Levý klik = vložit · Pravý = pipeta · [ ] dlaždice · 0–9 barva/kolize · Q/A zoom</span>
+</footer>
+<div class="panel" id="paletteBlock">
+  <h3><span data-i18n="palette">🎨 Paleta</span> <span class="dim" id="palLv">–</span></h3>
+  <div class="sws" id="sws"></div>
+  <div class="row" style="justify-content:space-between">
+    <span class="dim"><span data-i18n="index">index</span> <b id="palIdx">1</b></span>
+    <span class="mono" id="palHex">#000000</span>
+    <span class="mono" id="palMsx">0x000</span>
+  </div>
+  <button id="btnEditColor" style="width:100%;margin-top:3px" data-i18n="edit_color">🎨 Upravit vybranou barvu</button>
+  <div class="presets" id="palPresets"></div>
+  <div class="row"><button id="palStd" data-i18n="msx_std">MSX std</button></div>
+  <div class="row"><button id="palLoad" data-i18n="load_pal">📥 Nahrát paletu (*.h)</button><button id="palSave" data-i18n="save_pal">💾 Stáhnout paletu (.h)</button></div>
+  <div class="dim" data-i18n="pal_hint">0=pozadí · 1=černá · MSX2 RGB 0-7</div>
+</div>
+<div id="colorPicker" style="display:none">
+  <button class="cp-close" id="cpClose">✕</button>
+  <h4><span data-i18n="color_label">Barva</span> <span id="cpIdx">0</span> (MSX2 RGB 0-7)</h4>
+  <canvas id="cpSV" width="220" height="200"></canvas>
+  <canvas id="cpHue" width="220" height="18"></canvas>
+  <div class="cp-row"><div id="cpPrev"></div><div id="cpInfo"><div>RGB: <span id="cpRgb">0, 0, 0</span></div><div>MSX: <span id="cpMsx">0x000</span></div><div>HSV: <span id="cpHsv">0, 0, 0</span></div></div></div>
+  <div class="cp-row"><label>R</label><input type="number" id="cpR" min="0" max="255" value="0"><label>G</label><input type="number" id="cpG" min="0" max="255" value="0"><label>B</label><input type="number" id="cpB" min="0" max="255" value="0"></div>
+  <div class="cp-row"><label>#</label><input type="text" id="cpHex" maxlength="7" placeholder="#000000"></div>
+  <div class="cp-btns"><button id="cpCancel" data-i18n="cancel">Zrušit</button><button id="cpApply" class="on" data-i18n="apply">Použít</button></div>
+</div>
+<input type="file" id="fileIn" accept=".h,.txt,.inc" style="display:none">
+
+<script>
+"use strict";
+
+// ============================================================
+// === MULTILINGUAL SUPPORT ===
+// ============================================================
+let currentLang = localStorage.getItem('msx2_lang') || 'cz';
+
+const TEXTS = {
+  cz: {
+    colNames: ['Volno','Zeď','Přechod','Smrt','Spínač','Dveře','Item','NPC','Žebřík','Plošina'],
+    tab_world: "Svět", tab_sprite: "Sprity", grid: "mřížka", fit: "Fit",
+    project: "📁 Projekt", prefix: "Prefix:", new_project: "🗑 Nový projekt", tiles: "🧱 Dlaždice (0–832)",
+    selected: "vybrán", idx: "Idx:", mode_gfx: "🖼 Grafika", mode_col: "⚠️ Kolize", load_map: "📥 Nahrát mapu",
+    save_map: "💾 Uložit mapu", font: "🔤 Font", type_text: "⌨️ Psát text", done: "✅ Hotovo", spacing: "Mezera:",
+    line: "Řádek:", tile_8x8: "🔍 Dlaždice 8×8", clone_to: "Klon do:", load_tile: "📥 Nahrát dlaždici",
+    save_tile: "💾 Uložit dlaždici", collision: "⚠️ Kolize 0–9", map_code: "📜 Náhled C kódu mapy", copy: "📋 Kopírovat",
+    frames: "🎞️ Snímky", name: "Název:", sprite_project: "📁 Projekt spritů", load_h: "📥 Nahrát *.h",
+    save_h: "💾 Uložit *.h", mirror: "↔️ Zrcadlit", clear_frame: "🗑 Vymazat snímek",
+    draw_hint: "Levý klik = kreslit · Pravý = pipeta · 0-9 = barva", preview: "▶️ Náhled", ms: "ms:",
+    sprite_labels: "🏷️ Jmenovky spritů", sprite_code: "📜 Náhled C kódu spritů", footer_hint: "Levý klik = vložit · Pravý = pipeta · [ ] dlaždice · 0–9 barva/kolize · Q/A zoom",
+    palette: "🎨 Paleta", index: "index", edit_color: "🎨 Upravit vybranou barvu", msx_std: "MSX std",
+    load_pal: "📥 Nahrát paletu (*.h)", save_pal: "💾 Stáhnout paletu (.h)", pal_hint: "0=pozadí · 1=černá · MSX2 RGB 0-7",
+    color_label: "Barva", cancel: "Zrušit", apply: "Použít",
+    optimize_tiles: "🧹 Optimalizovat", optimize_confirm: "Projít mapu a odstranit nepoužité/duplicitní dlaždice?",
+    optimize_done: "Optimalizace dokončena.\nPřed: {before} dlaždic\nPo: {after} dlaždic\nOdstraněno: {removed}",
+    optimize_no_change: "Mapa je již optimalizovaná. Žádné změny.",
+    palette_loaded: "Paleta načtena ze souboru."
+  },
+  en: {
+    colNames: ['Free','Wall','Passage','Death','Switch','Door','Item','NPC','Ladder','Platform'],
+    tab_world: "World", tab_sprite: "Sprites", grid: "grid", fit: "Fit",
+    project: "📁 Project", prefix: "Prefix:", new_project: "🗑 New project", tiles: "🧱 Tiles (0–832)",
+    selected: "selected", idx: "Idx:", mode_gfx: "🖼 Graphics", mode_col: "⚠️ Collision", load_map: "📥 Load map",
+    save_map: "💾 Save map", font: "🔤 Font", type_text: "⌨️ Type text", done: "✅ Done", spacing: "Spacing:",
+    line: "Line:", tile_8x8: "🔍 Tile 8×8", clone_to: "Clone to:", load_tile: "📥 Load tile",
+    save_tile: "💾 Save tile", collision: "⚠️ Collision 0–9", map_code: "📜 Map C code preview", copy: "📋 Copy",
+    frames: "🎞️ Frames", name: "Name:", sprite_project: "📁 Sprite project", load_h: "📥 Load *.h",
+    save_h: "💾 Save *.h", mirror: "↔️ Mirror", clear_frame: "🗑 Clear frame",
+    draw_hint: "Left click = draw · Right click = pipette · 0-9 = color", preview: "▶️ Preview", ms: "ms:",
+    sprite_labels: "🏷️ Sprite labels", sprite_code: "📜 Sprite C code preview", footer_hint: "Left click = place · Right click = pipette · [ ] tiles · 0–9 color/collision · Q/A zoom",
+    palette: "🎨 Palette", index: "index", edit_color: "🎨 Edit selected color", msx_std: "MSX std",
+    load_pal: "📥 Load palette (*.h)", save_pal: "💾 Download palette (.h)", pal_hint: "0=background · 1=black · MSX2 RGB 0-7",
+    color_label: "Color", cancel: "Cancel", apply: "Apply",
+    optimize_tiles: "🧹 Optimize", optimize_confirm: "Scan map and remove unused/duplicate tiles?",
+    optimize_done: "Optimization complete.\nBefore: {before} tiles\nAfter: {after} tiles\nRemoved: {removed}",
+    optimize_no_change: "Map is already optimized. No changes.",
+    palette_loaded: "Palette loaded from file."
+  },
+  fr: {
+    colNames: ['Libre','Mur','Passage','Mort','Interrupteur','Porte','Objet','PNJ','Échelle','Plateforme'],
+    tab_world: "Monde", tab_sprite: "Sprites", grid: "grille", fit: "Ajuster",
+    project: "📁 Projet", prefix: "Préfixe:", new_project: "🗑 Nouveau projet", tiles: "🧱 Tuiles (0–832)",
+    selected: "sélectionné", idx: "Idx:", mode_gfx: "🖼 Graphique", mode_col: "⚠️ Collision", load_map: "📥 Charger carte",
+    save_map: "💾 Sauvegarder carte", font: "🔤 Police", type_text: "⌨️ Taper texte", done: "✅ Terminé", spacing: "Espacement:",
+    line: "Ligne:", tile_8x8: "🔍 Tuile 8×8", clone_to: "Cloner vers:", load_tile: "📥 Charger tuile",
+    save_tile: "💾 Sauvegarder tuile", collision: "⚠️ Collision 0–9", map_code: "📜 Aperçu code C carte", copy: "📋 Copier",
+    frames: "🎞️ Images", name: "Nom:", sprite_project: "📁 Projet sprites", load_h: "📥 Charger *.h",
+    save_h: "💾 Sauvegarder *.h", mirror: "↔️ Miroir", clear_frame: "🗑 Effacer image",
+    draw_hint: "Clic gauche = dessiner · Clic droit = pipette · 0-9 = couleur", preview: "▶️ Aperçu", ms: "ms:",
+    sprite_labels: "🏷️ Étiquettes sprites", sprite_code: "📜 Aperçu code C sprites", footer_hint: "Clic gauche = placer · Clic droit = pipette · [ ] tuiles · 0–9 couleur/collision · Q/A zoom",
+    palette: "🎨 Palette", index: "index", edit_color: "🎨 Modifier couleur sélectionnée", msx_std: "MSX std",
+    load_pal: "📥 Charger palette (*.h)", save_pal: "💾 Télécharger palette (.h)", pal_hint: "0=fond · 1=noir · MSX2 RGB 0-7",
+    color_label: "Couleur", cancel: "Annuler", apply: "Appliquer",
+    optimize_tiles: "🧹 Optimiser", optimize_confirm: "Scanner la carte et supprimer les tuiles inutilisées/dupliquées?",
+    optimize_done: "Optimisation terminée.\nAvant: {before} tuiles\nAprès: {after} tuiles\nSupprimées: {removed}",
+    optimize_no_change: "La carte est déjà optimisée. Aucun changement.",
+    palette_loaded: "Palette chargée depuis le fichier."
+  }
+};
+
+function t(key, params = {}) {
+  let text = TEXTS[currentLang][key] || TEXTS.cz[key] || key;
+  for (const [k, v] of Object.entries(params)) {
+    text = text.replace(new RegExp(`\\{${k}\\}`, 'g'), v);
+  }
+  return text;
+}
+
+function applyTranslations() {
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (TEXTS[currentLang][key]) {
+      el.textContent = TEXTS[currentLang][key];
+    }
+  });
+  
+  const colBtns = document.getElementById('colBtns');
+  if (colBtns) {
+    colBtns.innerHTML = '';
+    const colors = ['#20262f','#9aa5b5','#31c6ff','#ff3b30','#ffd60a','#ff9f0a','#32d74b','#bf5af2','#a2845e','#64d2ff'];
+    TEXTS[currentLang].colNames.forEach((n, i) => {
+      const b = document.createElement('button');
+      b.dataset.c = i;
+      b.innerHTML = `<span class="chip" style="background:${colors[i]}"></span>${i} ${n}`;
+      b.title = n;
+      b.onclick = () => { ui.colType = i; ui.mode = 'col'; mark('mode', 'ov'); };
+      colBtns.appendChild(b);
+    });
+  }
+}
+
+const langSelect = document.getElementById('langSelect');
+if (langSelect) {
+  langSelect.value = currentLang;
+  langSelect.addEventListener('change', (e) => {
+    currentLang = e.target.value;
+    localStorage.setItem('msx2_lang', currentLang);
+    applyTranslations();
+    refresh();
+  });
+}
+
+// ============================================================
+// === CORE LOGIC ===
+// ============================================================
+const TW=32,TH=26,MAPN=TW*TH,TILEN=833;
+const SW=16,SH=32,SPN=SW*SH,MAXF=16;
+const TPX=28,PICKCELL=30;
+const CANVAS_W=256,CANVAS_H=208;
+const DEF_PAL=[[0,0,0],[0,0,0],[1,6,1],[3,7,3],[1,1,6],[2,3,7],[5,1,1],[2,6,7],
+               [6,1,1],[7,3,3],[6,6,1],[6,6,4],[1,4,1],[6,2,5],[5,5,5],[7,7,7]];
+const MSX_STD=[[0,0,0],[0,0,0],[1,6,1],[3,7,3],[1,1,6],[2,3,7],[5,1,1],[2,6,7],
+               [6,1,1],[7,3,3],[6,6,1],[6,6,4],[1,4,1],[6,2,5],[5,5,5],[7,7,7]];
+const SKEY='msx2_studio_v542';
+
+const TW_MSX_COLORS=[
+  [0,0,0],[0,0,0],[62,184,73],[119,221,119],[84,84,255],[119,119,255],[184,84,84],[84,255,255],
+  [255,84,84],[255,119,119],[204,204,84],[221,221,153],[68,170,68],[184,84,184],[204,204,204],[255,255,255]
+];
+
+const TW_DEFAULT_FONT={
+"A":{pixels:["010","101","111","101","101"],colors:null},
+"B":{pixels:["110","101","110","101","110"],colors:null},
+"C":{pixels:["011","100","100","100","011"],colors:null},
+"D":{pixels:["110","101","101","101","110"],colors:null},
+"E":{pixels:["111","100","110","100","111"],colors:null},
+"F":{pixels:["111","100","110","100","100"],colors:null},
+"G":{pixels:["011","100","101","101","011"],colors:null},
+"H":{pixels:["101","101","111","101","101"],colors:null},
+"I":{pixels:["111","010","010","010","111"],colors:null},
+"J":{pixels:["001","001","001","101","010"],colors:null},
+"K":{pixels:["101","101","110","101","101"],colors:null},
+"L":{pixels:["100","100","100","100","111"],colors:null},
+"M":{pixels:["101","111","111","101","101"],colors:null},
+"N":{pixels:["101","111","111","111","101"],colors:null},
+"O":{pixels:["111","101","101","101","111"],colors:null},
+"P":{pixels:["110","101","110","100","100"],colors:null},
+"Q":{pixels:["111","101","101","111","001"],colors:null},
+"R":{pixels:["110","101","110","101","101"],colors:null},
+"S":{pixels:["011","100","111","001","110"],colors:null},
+"T":{pixels:["111","010","010","010","010"],colors:null},
+"U":{pixels:["101","101","101","101","111"],colors:null},
+"V":{pixels:["101","101","101","101","010"],colors:null},
+"W":{pixels:["101","101","111","111","101"],colors:null},
+"X":{pixels:["101","101","010","101","101"],colors:null},
+"Y":{pixels:["101","101","010","010","010"],colors:null},
+"Z":{pixels:["111","001","010","100","111"],colors:null},
+"0":{pixels:["111","101","101","101","111"],colors:null},
+"1":{pixels:["010","110","010","010","111"],colors:null},
+"2":{pixels:["111","001","111","100","111"],colors:null},
+"3":{pixels:["111","001","111","001","111"],colors:null},
+"4":{pixels:["101","101","111","001","001"],colors:null},
+"5":{pixels:["111","100","111","001","111"],colors:null},
+"6":{pixels:["111","100","111","101","111"],colors:null},
+"7":{pixels:["111","001","001","001","001"],colors:null},
+"8":{pixels:["111","101","111","101","111"],colors:null},
+"9":{pixels:["111","101","111","001","111"],colors:null},
+".":{pixels:["000","000","000","000","010"],colors:null},
+",":{pixels:["000","000","000","010","100"],colors:null},
+":":{pixels:["000","010","000","010","000"],colors:null},
+"!":{pixels:["010","010","010","000","010"],colors:null},
+"?":{pixels:["111","001","011","000","010"],colors:null},
+"-":{pixels:["000","000","111","000","000"],colors:null},
+" ":{pixels:["00","00"],colors:null}
+};
+
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
+const h8=v=>'0x'+(v&255).toString(16).toUpperCase().padStart(2,'0');
+const h9=c=>'0x'+c.map(v=>msxClamp(v).toString(16).toUpperCase()).join('');
+const cName=s=>{s=String(s||'level').trim().replace(/[^A-Za-z0-9_]/g,'_');if(!s)s='level';if(/^[0-9]/.test(s))s='_'+s;return s.toLowerCase();};
+
+function msxClamp(v){v=Math.round(+v||0);return v<0?0:(v>7?7:v);}
+function rgbClamp(v){v=Math.round(+v||0);return v<0?0:(v>255?255:v);}
+const ch=v=>Math.round(msxClamp(v)*255/7);
+const css=c=>`rgb(${ch(c[0])},${ch(c[1])},${ch(c[2])})`;
+const hexc=c=>'#'+c.map(v=>ch(v).toString(16).padStart(2,'0')).join('').toUpperCase();
+
+function convertColorToMSXHex(c){
+  if(!c)return '0x000';
+  const g=msxClamp(c[1]),r=msxClamp(c[0]),b=msxClamp(c[2]);
+  return '0x'+g.toString(16)+r.toString(16)+b.toString(16);
+}
+
+function msxFromRgb(r,g,b){
+  return [
+    msxClamp(Math.round(rgbClamp(r)*7/255)),
+    msxClamp(Math.round(rgbClamp(g)*7/255)),
+    msxClamp(Math.round(rgbClamp(b)*7/255))
+  ];
+}
+
+function pack4(px){const o=new Uint8Array(px.length>>1);for(let i=0;i<o.length;i++)o[i]=((px[i*2]&15)<<4)|(px[i*2+1]&15);return o;}
+function unpack4(b){const o=new Uint8Array(b.length*2);for(let i=0;i<b.length;i++){o[i*2]=(b[i]>>4)&15;o[i*2+1]=b[i]&15;}return o;}
+function download(name,txt){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),400);}
+
+function newLevel(name){return {name:name,pal:DEF_PAL.map(c=>c.slice()),tiles:Array.from({length:TILEN},()=>new Uint8Array(64)),map:new Uint16Array(MAPN),col:new Uint8Array(MAPN)};}
+function normalizeLevel(L){
+  L.name=String(L.name||'level');
+  if(!Array.isArray(L.pal)||L.pal.length!==16)L.pal=DEF_PAL.map(c=>c.slice());
+  L.pal=L.pal.map(c=>Array.isArray(c)?[msxClamp(c[0]),msxClamp(c[1]),msxClamp(c[2])]:[0,0,0]);
+  const old=Array.isArray(L.tiles)?L.tiles:[];
+  const tiles=new Array(TILEN);
+  for(let i=0;i<TILEN;i++){const t=old[i];if(t instanceof Uint8Array&&t.length===64)tiles[i]=t;else if(t&&t.length===64)tiles[i]=Uint8Array.from(t,v=>clamp(v|0,0,15));else tiles[i]=new Uint8Array(64);}
+  L.tiles=tiles;
+  const m=L.map||[];const map=new Uint16Array(MAPN);for(let i=0;i<MAPN;i++)map[i]=clamp(m[i]|0,0,TILEN-1);L.map=map;
+  const c=L.col||[];const col=new Uint8Array(MAPN);for(let i=0;i<MAPN;i++)col[i]=clamp(c[i]|0,0,9);L.col=col;
+  return L;
+}
+function newFrame(name){return {name:name,px:new Uint8Array(SPN)};}
+function demo(L){
+  const T=L.tiles;
+  for(let y=0;y<8;y++)for(let x=0;x<8;x++){const i=y*8+x;T[1][i]=((x*3+y*5)%7===0)?1:10;T[2][i]=y<3?((x+y)%4===0?3:2):T[1][i];T[3][i]=(y%4===0||((x+(y<4?0:4))%8===0))?14:8;T[4][i]=((x*5+y*3)%11===0)?1:14;T[5][i]=(x===2||x===5)?10:((y%3===1&&x>2&&x<5)?11:0);const h=7-((x%4)<2?(x%4)*3:(3-(x%4))*3);T[6][i]=y>=h?14:0;T[7][i]=(y%4===0)?5:4;const dx=x-3.5,dy=y-3.5;T[8][i]=(dx*dx+dy*dy<9)?11:0;}
+  for(let x=0;x<TW;x++){L.map[24*TW+x]=2;L.map[25*TW+x]=1;L.col[24*TW+x]=1;L.col[25*TW+x]=1;}
+  for(let x=8;x<15;x++){L.map[18*TW+x]=3;L.col[18*TW+x]=1;}
+  for(let y=19;y<24;y++){L.map[y*TW+20]=5;L.col[y*TW+20]=8;}
+  L.map[23*TW+5]=6;L.map[23*TW+6]=6;L.col[23*TW+5]=3;L.col[23*TW+6]=3;
+  L.map[17*TW+11]=8;L.col[17*TW+11]=6;L.map[23*TW+31]=0;L.col[23*TW+31]=2;
+  return L;
+}
+let P={cur:0,levels:[demo(newLevel('mapa1'))],spr:{name:'hrdina',frames:[]}};
+let ui={mode:'gfx',color:1,tile:2,colType:1,zoom:2.5,grid:true,onion:false,frame:0,play:true,speed:160,sound:false,prevZoom:4};
+let spriteNames={};
+
+let undoS=[],redoS=[],stroke=null;
+function begin(){stroke=new Map();}
+function rec(k,ch){if(!stroke){undoS.push([ch]);redoS.length=0;trim();return;}if(!stroke.has(k))stroke.set(k,ch);}
+function end(){if(stroke&&stroke.size){undoS.push([...stroke.values()]);redoS.length=0;trim();}stroke=null;save();}
+function trim(){if(undoS.length>80)undoS.shift();}
+function act(fn){begin();try{fn();}finally{end();}}
+function doUndo(){const a=undoS.pop();if(!a)return;a.slice().reverse().forEach(c=>c.u());redoS.push(a);refresh();save();}
+function doRedo(){const a=redoS.pop();if(!a)return;a.forEach(c=>c.r());undoS.push(a);refresh();save();}
+
+let saveT=0;
+function save(){clearTimeout(saveT);saveT=setTimeout(saveNow,500);}
+function saveNow(){
+  try{
+    const data={v:5.42,cur:P.cur,sprName:P.spr.name,spriteNames:spriteNames,
+      levels:P.levels.map(L=>({n:L.name,p:L.pal,t:btoa(String.fromCharCode.apply(null,new Uint8Array(TILEN*64).map((_,i)=>{const t=L.tiles[i];return t?t[0]:0;}))),m:btoa(String.fromCharCode.apply(null,new Uint8Array(MAPN*2))),c:btoa(String.fromCharCode.apply(null,L.col))})),
+      frames:P.spr.frames.map(f=>({n:f.name,d:btoa(String.fromCharCode.apply(null,f.px))})),
+      ui:{color:ui.color,tile:ui.tile,zoom:ui.zoom,grid:ui.grid,mode:ui.mode,frame:ui.frame,speed:ui.speed,onion:ui.onion,prevZoom:ui.prevZoom}};
+    localStorage.setItem(SKEY,JSON.stringify(data));
+    $('#saveInfo').textContent='💾 '+new Date().toLocaleTimeString();
+  }catch(e){$('#saveInfo').textContent='⚠ '+e.name;}
+}
+function load(){
+  let raw=null;try{raw=localStorage.getItem(SKEY);}catch(e){}
+  if(!raw){return false;}
+  try{
+    const d=JSON.parse(raw);
+    P.levels=(d.levels||[]).map(o=>{const L=newLevel(o.n||'level');if(Array.isArray(o.p))L.pal=o.p;return normalizeLevel(L);});
+    if(!P.levels.length)P.levels=[demo(newLevel('mapa1'))];
+    P.cur=clamp(d.cur|0,0,P.levels.length-1);
+    P.spr.name=d.sprName||'hrdina';
+    spriteNames=d.spriteNames||{};
+    P.spr.frames=(d.frames||[]).map(f=>{const raw=atob(f.d);const px=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)px[i]=raw.charCodeAt(i);return {name:String(f.n||'frame'),px:px};});
+    if(d.ui)Object.assign(ui,d.ui);
+    ui.frame=clamp(ui.frame|0,0,P.spr.frames.length-1);
+    ui.tile=clamp(ui.tile|0,0,TILEN-1);ui.color=clamp(ui.color|0,0,15);
+    return true;
+  }catch(e){console.warn(e);return false;}
+}
+
+function newProject(){
+  if(!confirm('Opravdu chceš založit nový projekt?\nVšechna aktuální data budou smazána.'))return;
+  P={cur:0,levels:[newLevel('mapa1')],spr:{name:'hrdina',frames:[newFrame('frame1')]}};
+  spriteNames={};
+  ui={mode:'gfx',color:1,tile:0,colType:1,zoom:2.5,grid:true,onion:false,frame:0,play:true,speed:160,sound:false,prevZoom:4};
+  undoS=[];redoS=[];stroke=null;
+  $('#output').value='';$('#mapOutput').value='';
+  $('#lvlName').value='mapa1';$('#sprName').value='hrdina';
+  refresh();generateMSXCode();generateMapCode();updateLayerButtons();
+  if(ui.play)restartAnimation();
+  saveNow();
+}
+function newSpriteProject(){
+  if(!confirm('Vymazat všechny snímky a jmenovky?'))return;
+  P.spr.frames=[newFrame('frame1')];
+  spriteNames={};ui.frame=0;
+  $('#output').value='';
+  refresh();generateMSXCode();updateLayerButtons();
+  if(ui.play)restartAnimation();
+  saveNow();
+}
+
+const cur=()=>P.levels[P.cur];
+let dirty=new Set(),raf=0;
+function mark(...k){k.forEach(x=>dirty.add(x));if(!raf)raf=requestAnimationFrame(flush);}
+function flush(){
+  raf=0;const d=dirty;dirty=new Set();
+  if(d.has('pal'))renderPal();
+  if(d.has('mode'))renderMode();
+  if(d.has('world'))renderWorld();
+  if(d.has('ov'))renderOverlay();
+  if(d.has('pick'))renderPicker();
+  if(d.has('tile'))renderTileEd();
+  if(d.has('spr'))renderSpriteGrid();
+  if(d.has('prev'))renderPrev();
+  if(d.has('frames'))renderFrames();
+  if(d.has('lvls'))renderLevels();
+  if(d.has('code')){renderCode();generateMapCode();}
+  for(const k of d)if(k.startsWith('pc:'))drawPickCell(+k.slice(3),true);
+}
+function refresh(){normalizeLevel(cur());mark('pal','mode','world','ov','pick','tile','spr','prev','frames','lvls','code');}
+function pal32(){const p=new Uint32Array(16);cur().pal.forEach((c,i)=>{p[i]=0xFF000000|(ch(c[2])<<16)|(ch(c[1])<<8)|ch(c[0]);});return p;}
+
+const palBlock=$('#paletteBlock');
+$('#palSlotWorld').appendChild(palBlock);
+MSX_STD.forEach(c=>{const d=document.createElement('div');d.style.background=css(c);d.title=h9(c);d.onclick=()=>act(()=>setPalColor(c.slice()));$('#palPresets').appendChild(d);});
+
+function setPalChan(ci,v){
+  const L=cur(),i=ui.color,old=L.pal[i].slice();
+  const nx=L.pal[i].slice();nx[ci]=msxClamp(v);
+  if(old[ci]===nx[ci])return;
+  L.pal[i]=nx;
+  rec('pal'+i,{u:()=>{L.pal[i]=old;},r:()=>{L.pal[i]=nx.slice();}});
+  mark('pal','world','pick','tile','spr','prev','code');
+}
+function setPalColor(c){
+  const L=cur(),i=ui.color,old=L.pal[i].slice();
+  const nx=[msxClamp(c[0]),msxClamp(c[1]),msxClamp(c[2])];
+  if(old[0]===nx[0]&&old[1]===nx[1]&&old[2]===nx[2])return;
+  L.pal[i]=nx;
+  rec('pal'+i,{u:()=>{L.pal[i]=old;},r:()=>{L.pal[i]=nx.slice();}});
+  mark('pal','world','pick','tile','spr','prev','code');
+}
+function renderPal(){
+  const L=cur(),sws=$('#sws');sws.innerHTML='';
+  L.pal.forEach((c,i)=>{const d=document.createElement('div');d.className='sw'+(i===ui.color?' sel':'');d.style.background=css(c);d.title=`${i} · ${hexc(c)} · ${h9(c)}`;const lum=(ch(c[0])+ch(c[1])+ch(c[2]))/3;d.innerHTML=`<span style="color:${lum>128?'#000':'#fff'}">${i.toString(16).toUpperCase()}</span>`;d.onclick=()=>{ui.color=i;mark('pal');};sws.appendChild(d);});
+  const c=L.pal[ui.color];$('#palIdx').textContent=ui.color;$('#palHex').textContent=hexc(c);$('#palMsx').textContent=h9(c);$('#palLv').textContent=L.name;
+}
+function renderMode(){$('#modeGfx').classList.toggle('on',ui.mode==='gfx');$('#modeCol').classList.toggle('on',ui.mode==='col');}
+$('#btnEditColor').onclick=()=>openColorPicker();
+
+let cpH=0,cpS=0,cpV=0,cpDragging=null;
+const cpSV=$('#cpSV'),cpHue=$('#cpHue');
+const cpCtxSV=cpSV.getContext('2d'),cpCtxHue=cpHue.getContext('2d');
+function rgb2hsv(r,g,b){r=rgbClamp(r)/255;g=rgbClamp(g)/255;b=rgbClamp(b)/255;const max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min;let h=0,s=max?d/max:0,v=max;if(d){if(max===r)h=(g-b)/d+(g<b?6:0);else if(max===g)h=(b-r)/d+2;else h=(r-g)/d+4;h/=6;}return [h,s,v];}
+function hsv2rgb(h,s,v){h=clamp(h,0,1);s=clamp(s,0,1);v=clamp(v,0,1);let r,g,b;const i=Math.floor(h*6)%6,f=h*6-i,p=v*(1-s),q=v*(1-f*s),t=v*(1-(1-f)*s);switch(i){case 0:r=v;g=t;b=p;break;case 1:r=q;g=v;b=p;break;case 2:r=p;g=v;b=t;break;case 3:r=p;g=q;b=v;break;case 4:r=t;g=p;b=v;break;default:r=v;g=p;b=q;}return [rgbClamp(r*255),rgbClamp(g*255),rgbClamp(b*255)];}
+function drawSV(){const w=cpSV.width,h=cpSV.height;const base=hsv2rgb(cpH,1,1);const grad=cpCtxSV.createLinearGradient(0,0,w,0);grad.addColorStop(0,'#ffffff');grad.addColorStop(1,`rgb(${base[0]},${base[1]},${base[2]})`);cpCtxSV.fillStyle=grad;cpCtxSV.fillRect(0,0,w,h);const grad2=cpCtxSV.createLinearGradient(0,0,0,h);grad2.addColorStop(0,'rgba(0,0,0,0)');grad2.addColorStop(1,'#000000');cpCtxSV.fillStyle=grad2;cpCtxSV.fillRect(0,0,w,h);const mx=cpS*w,my=(1-cpV)*h;cpCtxSV.strokeStyle='#fff';cpCtxSV.lineWidth=2;cpCtxSV.beginPath();cpCtxSV.arc(mx,my,5,0,Math.PI*2);cpCtxSV.stroke();cpCtxSV.strokeStyle='#000';cpCtxSV.lineWidth=1;cpCtxSV.beginPath();cpCtxSV.arc(mx,my,5,0,Math.PI*2);cpCtxSV.stroke();}
+function drawHue(){const w=cpHue.width,h=cpHue.height;const stops=[[0,255,0,0],[1/6,255,255,0],[2/6,0,255,0],[3/6,0,255,255],[4/6,0,0,255],[5/6,255,0,255],[1,255,0,0]];const g2=cpCtxHue.createLinearGradient(0,0,w,0);stops.forEach(s=>g2.addColorStop(s[0],`rgb(${s[1]},${s[2]},${s[3]})`));cpCtxHue.fillStyle=g2;cpCtxHue.fillRect(0,0,w,h);const mx=cpH*w;cpCtxHue.strokeStyle='#fff';cpCtxHue.lineWidth=2;cpCtxHue.beginPath();cpCtxHue.moveTo(mx,0);cpCtxHue.lineTo(mx,h);cpCtxHue.stroke();cpCtxHue.strokeStyle='#000';cpCtxHue.lineWidth=1;cpCtxHue.beginPath();cpCtxHue.moveTo(mx-1,0);cpCtxHue.lineTo(mx-1,h);cpCtxHue.moveTo(mx+1,0);cpCtxHue.lineTo(mx+1,h);cpCtxHue.stroke();}
+function updateCpFromRgb(r,g,b){r=rgbClamp(r);g=rgbClamp(g);b=rgbClamp(b);const hsv=rgb2hsv(r,g,b);cpH=hsv[0];cpS=hsv[1];cpV=hsv[2];updateCpUI(r,g,b);}
+function updateCpFromHsv(){const rgb=hsv2rgb(cpH,cpS,cpV);updateCpUI(rgb[0],rgb[1],rgb[2]);}
+function updateCpUI(r,g,b){r=rgbClamp(r);g=rgbClamp(g);b=rgbClamp(b);const hex='#'+[r,g,b].map(v=>v.toString(16).padStart(2,'0')).join('').toUpperCase();$('#cpPrev').style.background=hex;$('#cpRgb').textContent=`${r}, ${g}, ${b}`;const msx=msxFromRgb(r,g,b);$('#cpMsx').textContent=h9(msx);$('#cpHsv').textContent=`${Math.round(cpH*360)}°, ${Math.round(cpS*100)}%, ${Math.round(cpV*100)}%`;$('#cpHex').value=hex;$('#cpR').value=r;$('#cpG').value=g;$('#cpB').value=b;drawSV();drawHue();}
+function openColorPicker(){const c=cur().pal[ui.color];$('#cpIdx').textContent=ui.color;updateCpFromRgb(ch(c[0]),ch(c[1]),ch(c[2]));$('#colorPicker').style.display='block';}
+function svFromEvent(e){const r=cpSV.getBoundingClientRect();const x=clamp((e.clientX-r.left)/r.width,0,1);const y=clamp((e.clientY-r.top)/r.height,0,1);cpS=x;cpV=1-y;updateCpFromHsv();}
+function hueFromEvent(e){const r=cpHue.getBoundingClientRect();cpH=clamp((e.clientX-r.left)/r.width,0,1);updateCpFromHsv();}
+cpSV.addEventListener('pointerdown',e=>{cpDragging='sv';cpSV.setPointerCapture(e.pointerId);svFromEvent(e);});
+cpSV.addEventListener('pointermove',e=>{if(cpDragging==='sv')svFromEvent(e);});
+cpSV.addEventListener('pointerup',()=>{cpDragging=null;});
+cpHue.addEventListener('pointerdown',e=>{cpDragging='hue';cpHue.setPointerCapture(e.pointerId);hueFromEvent(e);});
+cpHue.addEventListener('pointermove',e=>{if(cpDragging==='hue')hueFromEvent(e);});
+cpHue.addEventListener('pointerup',()=>{cpDragging=null;});
+['cpR','cpG','cpB'].forEach(id=>{$('#'+id).addEventListener('change',()=>{const r=rgbClamp($('#cpR').value),g=rgbClamp($('#cpG').value),b=rgbClamp($('#cpB').value);updateCpFromRgb(r,g,b);});});
+$('#cpHex').addEventListener('change',e=>{const v=e.target.value;if(/^#[0-9A-Fa-f]{6}$/.test(v)){const r=parseInt(v.slice(1,3),16),g=parseInt(v.slice(3,5),16),b=parseInt(v.slice(5,7),16);updateCpFromRgb(r,g,b);}});
+$('#cpClose').onclick=$('#cpCancel').onclick=()=>{$('#colorPicker').style.display='none';};
+$('#cpApply').onclick=()=>{
+  const r=rgbClamp($('#cpR').value),g=rgbClamp($('#cpG').value),b=rgbClamp($('#cpB').value);
+  const msx=msxFromRgb(r,g,b);
+  act(()=>setPalColor(msx));
+  $('#colorPicker').style.display='none';
+};
+
+$('#palStd').onclick=()=>act(()=>{const L=cur(),old=L.pal.map(c=>c.slice()),nx=DEF_PAL.map(c=>c.slice());L.pal=nx;rec('palAll',{u:()=>{L.pal=old;},r:()=>{L.pal=nx.map(c=>c.slice());}});mark('pal','world','pick','tile','spr','prev','code');});
+$('#palSave').onclick=()=>download(cName(cur().name)+'_pal.h',palCode(cur()));
+$('#palLoad').onclick=()=>pickFile(txt=>{const arrs=parseC(txt);const a=arrs.find(x=>/Palette/i.test(x.name));if(!a)throw new Error('nenalezena paleta');const pal=parsePal(a.nums);if(!pal)throw new Error('neplatná paleta');act(()=>{const L=cur(),old=L.pal.map(c=>c.slice());L.pal=pal;rec('palAll',{u:()=>{L.pal=old;},r:()=>{L.pal=pal.map(c=>c.slice());}});});refresh();});
+function parsePal(n){if(!n||!n.length)return null;const out=[];for(let i=0;i<16;i++){const val=(n[i]||0)&0xFFF;const g=(val>>8)&15,r=(val>>4)&15,b=val&15;out.push([msxClamp(r),msxClamp(g),msxClamp(b)]);}return out;}
+
+$('#modeGfx').onclick=()=>{ui.mode='gfx';mark('mode','ov');};
+$('#modeCol').onclick=()=>{ui.mode='col';mark('mode','ov');};
+$('#ckGrid').onchange=e=>{ui.grid=e.target.checked;mark('ov');save();};
+
+applyTranslations();
+
+const cvW=$('#cvWorld'),ctxW=cvW.getContext('2d'),imgW=ctxW.createImageData(CANVAS_W,CANVAS_H),bufW=new Uint32Array(imgW.data.buffer);
+const cvO=$('#cvWorldOv'),ctxO=cvO.getContext('2d');
+let hoverW=-1;
+function renderWorld(){const L=cur(),p=pal32();for(let cy=0;cy<TH;cy++){for(let cx=0;cx<TW;cx++){const T=L.tiles[L.map[cy*TW+cx]]||L.tiles[0];const base=cy*8*CANVAS_W+cx*8;for(let y=0;y<8;y++){const row=base+y*CANVAS_W;const ty=y*8;for(let x=0;x<8;x++){bufW[row+x]=p[T[ty+x]&15];}}}}ctxW.putImageData(imgW,0,0);cvW.style.width=Math.round(CANVAS_W*ui.zoom*10)/10+'px';cvW.style.height=Math.round(CANVAS_H*ui.zoom*10)/10+'px';$('#zVal').textContent=ui.zoom.toFixed(2).replace(/0$/,'').replace(/\.$/,'')+'×';$('#zCustom').value=ui.zoom;}
+function renderOverlay(){
+  const z=ui.zoom,cs=8*z,L=cur();
+  cvO.width=Math.round(CANVAS_W*z);cvO.height=Math.round(CANVAS_H*z);
+  cvO.style.width=cvO.width+'px';cvO.style.height=cvO.height+'px';
+  ctxO.clearRect(0,0,cvO.width,cvO.height);
+  if(ui.mode==='col'){ctxO.fillStyle='rgba(8,10,14,.62)';ctxO.fillRect(0,0,cvO.width,cvO.height);}
+  const colors = ['#20262f','#9aa5b5','#31c6ff','#ff3b30','#ffd60a','#ff9f0a','#32d74b','#bf5af2','#a2845e','#64d2ff'];
+  for(let y=0;y<TH;y++){for(let x=0;x<TW;x++){const v=L.col[y*TW+x];if(!v)continue;if(ui.mode==='col'){ctxO.globalAlpha=.5;ctxO.fillStyle=colors[v];ctxO.fillRect(x*cs,y*cs,cs,cs);ctxO.globalAlpha=1;}}}
+  if(ui.grid){ctxO.strokeStyle='rgba(255,255,255,.08)';ctxO.lineWidth=1;ctxO.beginPath();for(let x=0;x<=TW;x++){ctxO.moveTo(x*cs+.5,0);ctxO.lineTo(x*cs+.5,cvO.height);}for(let y=0;y<=TH;y++){ctxO.moveTo(0,y*cs+.5);ctxO.lineTo(cvO.width,y*cs+.5);}ctxO.stroke();}
+  if(hoverW>=0){ctxO.strokeStyle='#4aa3ff';ctxO.lineWidth=2;ctxO.strokeRect((hoverW%TW)*cs+1,Math.floor(hoverW/TW)*cs+1,cs-2,cs-2);}
+  
+  if(twMode){
+    ctxO.strokeStyle='red';ctxO.lineWidth=2;
+    ctxO.strokeRect(twCursor.x*z, twCursor.y*z, 3*z, 5*z);
+    const twImg = ctxO.createImageData(CANVAS_W, CANVAS_H);
+    const twBuf = new Uint32Array(twImg.data.buffer);
+    const p = pal32();
+    for(let i=0; i<CANVAS_W*CANVAS_H; i++){
+      if(twMap[i] > 0) twBuf[i] = p[twMap[i] & 15];
+    }
+    const tmpC = document.createElement('canvas');
+    tmpC.width = CANVAS_W; tmpC.height = CANVAS_H;
+    tmpC.getContext('2d').putImageData(twImg, 0, 0);
+    ctxO.drawImage(tmpC, 0, 0, cvO.width, cvO.height);
+  }
+}
+
+function wCell(e){const r=cvW.getBoundingClientRect();const x=Math.floor((e.clientX-r.left)/r.width*TW),y=Math.floor((e.clientY-r.top)/r.height*TH);return (x<0||y<0||x>=TW||y>=TH)?-1:y*TW+x;}
+function setMap(i,v){const L=cur(),o=L.map[i];if(o===v)return;L.map[i]=v;rec('m'+i,{u:()=>{L.map[i]=o;},r:()=>{L.map[i]=v;}});mark('world');}
+function setColCell(i,v){const L=cur(),o=L.col[i];if(o===v)return;L.col[i]=v;rec('c'+i,{u:()=>{L.col[i]=o;},r:()=>{L.col[i]=v;}});mark('ov');}
+function wPaint(i){if(i<0)return;if(ui.mode==='col')setColCell(i,ui.colType);else setMap(i,ui.tile);}
+function wPick(i){if(i<0)return;const L=cur();if(ui.mode==='col'){ui.colType=L.col[i];mark('mode','ov');}else{setTileSel(L.map[i]);}}
+let wDown=false;
+$('#worldStack').addEventListener('contextmenu',e=>e.preventDefault());
+$('#worldStack').addEventListener('pointerdown',e=>{
+  if(twMode) return;
+  const i=wCell(e);if(i<0)return;e.preventDefault();$('#worldStack').setPointerCapture(e.pointerId);if(e.button===2){wPick(i);return;}begin();wDown=true;wPaint(i);
+});
+$('#worldStack').addEventListener('pointermove',e=>{
+  if(twMode) return;
+  const i=wCell(e);if(i!==hoverW){hoverW=i;mark('ov');}if(i<0){return;}const x=i%TW,y=(i/TW)|0;$('#stPos').textContent=`svět ${x},${y}`;if(wDown)wPaint(i);
+});
+$('#worldStack').addEventListener('pointerleave',()=>{hoverW=-1;mark('ov');});
+window.addEventListener('pointerup',()=>{if(wDown){wDown=false;end();}if(tDown){tDown=false;end();}});
+function setZoom(z){ui.zoom=clamp(Math.round(z*4)/4,0.5,5);mark('world','ov');save();}
+$('#zIn').onclick=()=>setZoom(ui.zoom+0.25);
+$('#zOut').onclick=()=>setZoom(ui.zoom-0.25);
+$('#zCustom').addEventListener('change',e=>{const v=parseFloat(e.target.value);if(!isNaN(v))setZoom(v);});
+$('#zFit').onclick=()=>{const w=$('#worldWrap').clientWidth-4,h=$('#worldWrap').clientHeight-4;setZoom(Math.floor(Math.min(w/CANVAS_W,h/CANVAS_H)*4)/4);};
+
+const cvP=$('#cvPick'),ctxP=cvP.getContext('2d');
+let pCols=20,pHover=-1;
+function renderPicker(){const w=Math.max(140,$('#pickWrap').clientWidth-4);pCols=Math.max(4,Math.floor(w/PICKCELL));const rows=Math.ceil(TILEN/pCols);cvP.width=pCols*PICKCELL;cvP.height=rows*PICKCELL;cvP.style.width=cvP.width+'px';cvP.style.height=cvP.height+'px';ctxP.imageSmoothingEnabled=false;ctxP.fillStyle='#0f141b';ctxP.fillRect(0,0,cvP.width,cvP.height);const at=document.createElement('canvas');at.width=pCols*8;at.height=rows*8;const ac=at.getContext('2d'),im=ac.createImageData(at.width,at.height),b=new Uint32Array(im.data.buffer);const p=pal32(),L=cur();for(let t=0;t<TILEN;t++){const cx=(t%pCols)*8,cy=((t/pCols)|0)*8,T=L.tiles[t];for(let y=0;y<8;y++)for(let x=0;x<8;x++)b[(cy+y)*at.width+cx+x]=p[T[y*8+x]&15];}ac.putImageData(im,0,0);for(let t=0;t<TILEN;t++)ctxP.drawImage(at,(t%pCols)*8,((t/pCols)|0)*8,8,8,(t%pCols)*PICKCELL+3,((t/pCols)|0)*PICKCELL+3,24,24);border(ui.tile,'#4aa3ff');$('#tileSelLbl').textContent=ui.tile;$('#tileIdxLbl').textContent=ui.tile;}
+function border(t,c){const x=(t%pCols)*PICKCELL,y=((t/pCols)|0)*PICKCELL;ctxP.strokeStyle=c;ctxP.lineWidth=2;ctxP.strokeRect(x+1,y+1,PICKCELL-2,PICKCELL-2);}
+function drawPickCell(t){if(t<0||t>=TILEN)return;const x=(t%pCols)*PICKCELL,y=((t/pCols)|0)*PICKCELL,L=cur(),T=L.tiles[t];ctxP.fillStyle='#0f141b';ctxP.fillRect(x,y,PICKCELL,PICKCELL);for(let py=0;py<8;py++)for(let px=0;px<8;px++){ctxP.fillStyle=css(L.pal[T[py*8+px]&15]);ctxP.fillRect(x+3+px*3,y+3+py*3,3,3);}if(t===ui.tile)border(t,'#4aa3ff');}
+function setTileSel(t){t=clamp(t|0,0,TILEN-1);const old=ui.tile;ui.tile=t;drawPickCell(old);drawPickCell(t);$('#tileSelLbl').textContent=t;$('#tileIdxLbl').textContent=t;$('#tileGo').value=t;mark('tile','code');save();const y=((t/pCols)|0)*PICKCELL,wr=$('#pickWrap');if(y<wr.scrollTop||y+PICKCELL>wr.scrollTop+wr.clientHeight)wr.scrollTop=y-wr.clientHeight/2+PICKCELL;}
+function pTile(e){const r=cvP.getBoundingClientRect();const x=Math.floor((e.clientX-r.left)/PICKCELL),y=Math.floor((e.clientY-r.top)/PICKCELL);if(x<0||y<0||x>=pCols)return -1;const t=y*pCols+x;return t<TILEN?t:-1;}
+cvP.addEventListener('pointerdown',e=>{const t=pTile(e);if(t>=0){setTileSel(t);beep(880);}});
+cvP.addEventListener('pointermove',e=>{const t=pTile(e);if(t!==pHover){if(pHover>=0)drawPickCell(pHover);pHover=t;if(t>=0){border(t,'#ffffff66');$('#stTile').textContent='dlaždice '+t;}}});
+cvP.addEventListener('pointerleave',()=>{if(pHover>=0)drawPickCell(pHover);pHover=-1;});
+$('#tileGoBtn').onclick=()=>setTileSel(+$('#tileGo').value||0);
+$('#tileGo').addEventListener('keydown',e=>{if(e.key==='Enter')setTileSel(+e.target.value||0);});
+
+const cvT=$('#cvTile'),ctxT=cvT.getContext('2d');
+cvT.width=8*TPX;cvT.height=8*TPX;
+function renderTileEd(){const L=cur(),T=L.tiles[ui.tile];for(let y=0;y<8;y++)for(let x=0;x<8;x++){ctxT.fillStyle=css(L.pal[T[y*8+x]&15]);ctxT.fillRect(x*TPX,y*TPX,TPX,TPX);}ctxT.strokeStyle='rgba(255,255,255,.09)';ctxT.lineWidth=1;ctxT.beginPath();for(let i=0;i<=8;i++){ctxT.moveTo(i*TPX+.5,0);ctxT.lineTo(i*TPX+.5,cvT.height);ctxT.moveTo(0,i*TPX+.5);ctxT.lineTo(cvT.width,i*TPX+.5);}ctxT.stroke();$('#tileIdxLbl').textContent=ui.tile;}
+function setTilePx(t,i,v){const L=cur(),T=L.tiles[t],o=T[i];if(o===v)return;T[i]=v;rec('t'+t+'_'+i,{u:()=>{L.tiles[t][i]=o;},r:()=>{L.tiles[t][i]=v;}});mark('tile','world','pc:'+t,'code');}
+function tPix(e){const r=cvT.getBoundingClientRect();const x=Math.floor((e.clientX-r.left)/r.width*8),y=Math.floor((e.clientY-r.top)/r.height*8);return(x<0||y<0||x>7||y>7)?-1:y*8+x;}
+let tDown=false;
+cvT.addEventListener('contextmenu',e=>e.preventDefault());
+cvT.addEventListener('pointerdown',e=>{const i=tPix(e);if(i<0)return;e.preventDefault();cvT.setPointerCapture(e.pointerId);if(e.button===2){ui.color=cur().tiles[ui.tile][i];mark('pal');return;}begin();tDown=true;setTilePx(ui.tile,i,ui.color);});
+cvT.addEventListener('pointermove',e=>{const i=tPix(e);if(i<0)return;$('#stTile').textContent=`dlaždice ${ui.tile} px ${i%8},${(i/8)|0} = ${cur().tiles[ui.tile][i]}`;if(tDown)setTilePx(ui.tile,i,ui.color);});
+function tileSnapshot(t){return cur().tiles[t].slice();}
+function tileReplace(t,data){const L=cur(),old=tileSnapshot(t),nx=Uint8Array.from(data,v=>clamp(v|0,0,15));L.tiles[t]=nx;rec('T'+t,{u:()=>{L.tiles[t]=old;},r:()=>{L.tiles[t]=nx;}});mark('tile','world','pc:'+t,'code');}
+$('#tileClear').onclick=()=>act(()=>tileReplace(ui.tile,new Uint8Array(64)));
+$('#tileMirH').onclick=()=>act(()=>{const T=cur().tiles[ui.tile],n=new Uint8Array(64);for(let y=0;y<8;y++)for(let x=0;x<8;x++)n[y*8+x]=T[y*8+7-x];tileReplace(ui.tile,n);});
+$('#tileMirV').onclick=()=>act(()=>{const T=cur().tiles[ui.tile],n=new Uint8Array(64);for(let y=0;y<8;y++)for(let x=0;x<8;x++)n[y*8+x]=T[(7-y)*8+x];tileReplace(ui.tile,n);});
+$('#tileClone').onclick=()=>{const to=clamp(+$('#tileCloneTo').value|0,0,TILEN-1);if(to===ui.tile){alert('Cíl je stejný jako zdroj.');return;}act(()=>tileReplace(to,cur().tiles[ui.tile]));setTileSel(to);beep(520);};
+$('#tileSave').onclick=()=>{const n=cName(cur().name);let s=`// MSX2 SCREEN 5 – dlaždice ${ui.tile} (8x8, 4bpp, row-major)\n`;s+=`const unsigned char tile_data_${ui.tile}_${n}[] = {\n`;const row=[...pack4(cur().tiles[ui.tile])];for(let r=0;r<8;r++)s+='  '+row.slice(r*4,r*4+4).map(h8).join(', ')+',\n';s+='};\n';download('tile_'+String(ui.tile).padStart(4,'0')+'_'+n+'.h',s);};
+$('#tileLoad').onclick=()=>pickFile(txt=>{const arrs=parseC(txt);if(!arrs.length)throw new Error('žádné C pole');const a=arrs.find(x=>/tile_data_\d+/.test(x.name))||arrs[0];const tiles=parseTiles(a.nums);if(!tiles.length)throw new Error('neplatná data dlaždice');act(()=>{if(tiles.length===1)tileReplace(ui.tile,tiles[0]);else{if(!confirm(`Soubor obsahuje ${tiles.length} dlaždic. Zapsat od indexu ${ui.tile}?`)){tileReplace(ui.tile,tiles[0]);return;}tiles.forEach((t,k)=>{if(ui.tile+k<TILEN)tileReplace(ui.tile+k,t);});}});refresh();});
+function parseTiles(n){if(!n||!n.length)return[];const out=[],max=Math.max(...n);if(n.length%64===0&&max<=15){for(let i=0;i<n.length;i+=64)out.push(Uint8Array.from(n.slice(i,i+64)));}else if(n.length%32===0){for(let i=0;i<n.length;i+=32)out.push(unpack4(Uint8Array.from(n.slice(i,i+32))));}return out;}
+
+function renderLevels(){const box=$('#lvlList');box.innerHTML='';P.levels.forEach((L,i)=>{const b=document.createElement('button');b.className=i===P.cur?'on':'';b.innerHTML=`<span>${i+1}. ${L.name}</span>`;b.onclick=()=>{P.cur=i;refresh();save();beep(700);};box.appendChild(b);});$('#lvlName').value=cur().name;}
+$('#lvlName').addEventListener('input',e=>{const L=cur(),old=L.name;L.name=e.target.value;rec('ln'+P.cur,{u:()=>{L.name=old;},r:()=>{L.name=e.target.value;}});mark('lvls','pal','code');save();});
+$('#lvlName').addEventListener('change',()=>{end();renderLevels();});
+$('#lvlAdd').onclick=()=>act(()=>{const old=P.levels.slice(),oc=P.cur;const L=newLevel('mapa'+(P.levels.length+1));L.pal=cur().pal.map(c=>c.slice());P.levels.push(L);P.cur=P.levels.length-1;const nx=P.levels.slice(),nc=P.cur;rec('lv',{u:()=>{P.levels=old;P.cur=oc;},r:()=>{P.levels=nx;P.cur=nc;}});refresh();});
+$('#lvlDel').onclick=()=>{if(P.levels.length<1){return;}if(!confirm('Smazat kolo „'+cur().name+'“?'))return;act(()=>{const old=P.levels.slice(),oc=P.cur;P.levels.splice(P.cur,1);if(P.levels.length===0)P.levels.push(newLevel('mapa1'));P.cur=clamp(P.cur,0,P.levels.length-1);const nx=P.levels.slice(),nc=P.cur;rec('lv',{u:()=>{P.levels=old;P.cur=oc;},r:()=>{P.levels=nx;P.cur=nc;}});refresh();});};
+$('#lvlNew').onclick=newProject;
+
+// ============================================================
+// === OPTIMIZE TILES (FIXED) ===
+// ============================================================
+function optimizeTiles() {
+  if (!confirm(t('optimize_confirm'))) return;
+  
+  const L = cur();
+  const oldTiles = L.tiles.map(t => t.slice());
+  const oldMap = L.map.slice();
+  
+  // Count tiles before optimization
+  let beforeCount = 0;
+  for (let i = 0; i < TILEN; i++) {
+    let hasData = false;
+    for (let j = 0; j < 64; j++) {
+      if (oldTiles[i][j] !== 0) { hasData = true; break; }
+    }
+    if (hasData) beforeCount++;
+  }
+  
+  // Map: signature -> new index
+  const signatureMap = new Map();
+  const newTiles = [];
+  const indexMapping = new Array(TILEN).fill(0);
+  
+  // Tile 0 is always background
+  signatureMap.set(oldTiles[0].join(','), 0);
+  newTiles.push(oldTiles[0].slice());
+  indexMapping[0] = 0;
+  
+  // Scan map and collect unique tiles
+  for (let i = 0; i < MAPN; i++) {
+    const oldIdx = oldMap[i];
+    const signature = oldTiles[oldIdx].join(',');
+    
+    if (!signatureMap.has(signature)) {
+      const newIdx = newTiles.length;
+      signatureMap.set(signature, newIdx);
+      newTiles.push(oldTiles[oldIdx].slice());
+    }
+    indexMapping[oldIdx] = signatureMap.get(signature);
+  }
+  
+  // Update map with new indices
+  for (let i = 0; i < MAPN; i++) {
+    L.map[i] = indexMapping[oldMap[i]];
+  }
+  
+  // Fill remaining slots with empty tiles
+  for (let i = newTiles.length; i < TILEN; i++) {
+    newTiles.push(new Uint8Array(64));
+  }
+  
+  L.tiles = newTiles;
+  
+  const afterCount = newTiles.length;
+  const removed = beforeCount - afterCount;
+  
+  if (removed === 0) {
+    alert(t('optimize_no_change'));
+  } else {
+    alert(t('optimize_done', { before: beforeCount, after: afterCount, removed: removed }));
+  }
+  
+  refresh();
+  save();
+}
+
+$('#btnOptimizeTiles').onclick = optimizeTiles;
+
+function palCode(L){
+  const n=cName(L.name),NAME=n.toUpperCase();
+  let s=`// Vygenerovaný soubor ${n}_data.h srovnaný pro MSXgl\n`;
+  s+=`#define MAP_WIDTH  ${TW}\n#define MAP_HEIGHT ${TH}\n#define TOTAL_TILES ${TILEN}\n\n`;
+  s+=`// --- PALETA PRO KOLO (${NAME}) V 0xGRB FORMÁTU ---\n`;
+  s+=`const u16 G_Palette_${n}[] = {\n`;
+  L.pal.forEach((c,i)=>{s+=`    ${convertColorToMSXHex(c).toUpperCase()}${i<15?',':''} // ${i}\n`;});
+  s+='};\n\n';
+  return s;
+}
+function tilesCode(L){
+  const n=cName(L.name),NAME=n.toUpperCase();
+  let s=`// --- DEFINICE GRAFICKÝCH DLAŽDIC PRO ${NAME} ---\n`;
+  let decls=[];
+  for(let t=0;t<TILEN;t++){
+    let used=L.map.includes(t);
+    if(!used){outer:for(let r=0;r<8;r++){for(let c=0;c<8;c++){if(L.tiles[t][r*8+c]!==0){used=true;break outer;}}}}
+    if(!used)continue;
+    let lines=[];
+    const row=[...pack4(L.tiles[t])];
+    for(let r=0;r<8;r++){lines.push('    '+row.slice(r*4,r*4+4).map(h8).join(', ')+(r===7?'':','));}
+    decls.push(`const unsigned char tile_data_${t}_${n}[] = {\n${lines.join('\n')}\n};`);
+  }
+  s+=decls.join('\n\n')+'\n\n';
+  return s;
+}
+function helperCode(L){
+  const n=cName(L.name),NAME=n.toUpperCase();
+  let s=`// --- POMOCNÁ FUNKCE PRO AUTOMATICKÉ NAHRÁNÍ VŠECH DLAŽDIC PRO ${NAME} ---\n`;
+  s+=`void NahrajVsechnyDlazdice_${n}()\n{\n`;
+  const exported=[];
+  for(let t=0;t<TILEN;t++){
+    let used=L.map.includes(t);
+    if(!used){outer2:for(let r=0;r<8;r++){for(let c=0;c<8;c++){if(L.tiles[t][r*8+c]!==0){used=true;break outer2;}}}}
+    if(used)exported.push(t);
+  }
+  if(exported.length===0){s+=`  // Žádné dlaždice k nahrání\n}\n\n`;return s;}
+  let currentRow=-1;
+  exported.forEach(t=>{
+    const row=Math.floor(t/32),x=(t%32)*8,y=212+row*8;
+    if(row!==currentRow){currentRow=row;const firstInRow=row*32,lastInRow=Math.min(firstInRow+31,TILEN-1);s+=`  // Řádek ${y} (dlaždice ID ${firstInRow} až ${lastInRow})\n`;}
+    s+=`  VDP_CommandWait(); VDP_CommandHMMC((const u8*)tile_data_${t}_${n}, ${x}, ${y}, 8, 8);\n`;
+  });
+  s+=`}\n\n`;
+  return s;
+}
+function mapCode(L){
+  const n=cName(L.name),NAME=n.toUpperCase();
+  let s=`// --- HERNÍ MAPA SVĚTA PRO ${NAME} (GRAFIKA ${TW}x${TH}) ---\n`;
+  s+=`const unsigned char g_TestMap_${n}[MAP_WIDTH * MAP_HEIGHT] = {\n`;
+  let rows=[];
+  for(let r=0;r<TH;r++){let rc=[];for(let c=0;c<TW;c++)rc.push(L.map[r*TW+c]);rows.push('    '+rc.join(', ')+(r===TH-1?'':','));}
+  s+=rows.join('\n')+'\n};\n\n';
+  return s;
+}
+function colCode(L){
+  const n=cName(L.name),NAME=n.toUpperCase();
+  let s=`// --- KOLIZNÍ MAPA PRO ${NAME} ---\n`;
+  s+=`const unsigned char g_CollisionMap_${n}[MAP_WIDTH * MAP_HEIGHT] = {\n`;
+  let rows=[];
+  for(let r=0;r<TH;r++){let rc=[];for(let c=0;c<TW;c++)rc.push(L.col[r*TW+c]);rows.push('    '+rc.join(', ')+(r===TH-1?'':','));}
+  s+=rows.join('\n')+'\n};\n';
+  return s;
+}
+function fullMapCode(L){return palCode(L)+tilesCode(L)+helperCode(L)+mapCode(L)+colCode(L);}
+function renderCode(){$('#mapOutput').value=fullMapCode(cur());}
+function generateMapCode(){const o=$('#mapOutput');if(o)o.value=fullMapCode(cur());}
+
+$('#mapSave').onclick=()=>download(cName(cur().name)+'_data.h',fullMapCode(cur()));
+$('#mapLoad').onclick=()=>pickFile(txt=>{
+  const L=cur();
+  L.pal=DEF_PAL.map(c=>c.slice());
+  for(let i=0;i<TILEN;i++)L.tiles[i]=new Uint8Array(64);
+  L.map.fill(0);L.col.fill(0);
+  const arrs=parseC(txt);
+  if(!arrs.length)throw new Error('žádné C pole v souboru');
+  let hit=0;
+  
+  // Load palette if found
+  const ap=arrs.find(a=>/Palette/i.test(a.name));
+  if(ap){
+    const p=parsePal(ap.nums);
+    if(p){
+      act(()=>{
+        const old=L.pal.map(c=>c.slice());
+        L.pal=p;
+        rec('palAll',{u:()=>{L.pal=old;},r:()=>{L.pal=p.map(c=>c.slice());}});
+      });
+      hit++;
+    }
+  }
+  
+  const tas=arrs.filter(a=>/tile_data_\d+/.test(a.name));
+  tas.forEach(ta=>{const m=/tile_data_(\d+)/.exec(ta.name);if(m){const idx=+m[1];const tiles=parseTiles(ta.nums);if(tiles.length){if(tiles.length===1){L.tiles[idx]=tiles[0];hit++;}else{tiles.forEach((t,k)=>{if(idx+k<TILEN)L.tiles[idx+k]=t;});hit++;}}}});
+  const ma=arrs.find(a=>/TestMap|g_Map/i.test(a.name));
+  if(ma&&ma.nums.length>=1){for(let i=0;i<MAPN;i++)L.map[i]=clamp(ma.nums[i]|0,0,TILEN-1);hit++;}
+  const ca=arrs.find(a=>/CollisionMap|g_Col/i.test(a.name));
+  if(ca&&ca.nums.length>=1){for(let i=0;i<MAPN;i++)L.col[i]=clamp(ca.nums[i]|0,0,9);hit++;}
+  if(!hit)throw new Error('nerozpoznaný formát');
+  normalizeLevel(L);
+  refresh();
+});
+function parseC(txt){const clean=txt.replace(/\/\/[^\n\r]*/g,' ').replace(/\/\*[\s\S]*?\*\//g,' ');const out=[];const re=/const\s+(?:unsigned\s+)?(?:char|u16|int)\s+([A-Za-z_]\w*)\s*(?:\[[^\]]*\])?\s*=\s*\{([\s\S]*?)\};/g;let m;while((m=re.exec(clean))){const body=m[2];const nums=(body.match(/0[xX][0-9a-fA-F]+|-?\d+/g)||[]).map(s=>{if(s.startsWith('0x')||s.startsWith('0X'))return parseInt(s,16);return parseInt(s,10);});out.push({name:m[1],nums});}return out;}
+
+// ============================================================
+// === PSACI STROJ ===
+// ============================================================
+let twMode = false;
+let twMap = new Uint8Array(CANVAS_W * CANVAS_H);
+let twCursor = {x: 0, y: 0};
+let twStart = {x: 0, y: 0};
+let twHistory = [];
+let twCustomFont = null;
+let twUseCustomOnly = false;
+let twCharSpacing = 1;
+let twLineSpacing = 6;
+
+function twGetFont(ch) {
+  if(twUseCustomOnly) {
+    if(twCustomFont && twCustomFont[ch]) {
+      return twCustomFont[ch];
+    }
+    return null;
+  } else {
+    return TW_DEFAULT_FONT[ch];
+  }
+}
+
+function twResetToDefaultFont() {
+  twCustomFont = null;
+  twUseCustomOnly = false;
+  alert('Font resetován na základní (MSX default).');
+}
+
+function twDrawChar(ch, x, y) {
+  const fontData = twGetFont(ch);
+  if (!fontData) return 0;
+  
+  const glyph = fontData.pixels;
+  const colors = fontData.colors;
+  
+  twHistory.push({x, y, ch, w: glyph[0].length, h: glyph.length});
+  let maxW = 0;
+  
+  for(let py=0; py<glyph.length; py++) {
+    for(let px=0; px<glyph[py].length; px++) {
+      if(glyph[py][px] === "1") {
+        const idx = (y+py)*CANVAS_W + (x+px);
+        if(idx >= 0 && idx < twMap.length) {
+          const color = colors ? colors[py][px] : 15;
+          twMap[idx] = color;
+        }
+      }
+    }
+    if(glyph[py].length > maxW) maxW = glyph[py].length;
+  }
+  return maxW;
+}
+
+function twEraseLast() {
+  if(twHistory.length === 0) return;
+  const last = twHistory.pop();
+  const fontData = twGetFont(last.ch);
+  if(!fontData) return;
+  
+  const glyph = fontData.pixels;
+  for(let py=0; py<glyph.length; py++) {
+    for(let px=0; px<glyph[py].length; px++) {
+      if(glyph[py][px] === "1") {
+        const idx = (last.y+py)*CANVAS_W + (last.x+px);
+        if(idx >= 0 && idx < twMap.length) {
+          twMap[idx] = 0;
+        }
+      }
+    }
+  }
+  twCursor.x = last.x;
+  twCursor.y = last.y;
+}
+
+function finalizeTypewriter() {
+  act(() => {
+    const L = cur();
+    const origTiles = L.tiles.map(t => t.slice());
+    const usedTiles = new Set();
+    for(let i=0; i<MAPN; i++) { usedTiles.add(L.map[i]); }
+    let nextFreeTile = 1;
+    while(nextFreeTile < TILEN && usedTiles.has(nextFreeTile)) { nextFreeTile++; }
+    const newMap = new Uint16Array(MAPN);
+    const tileCache = new Map();
+    for(let t=1; t<TILEN; t++) {
+      if(usedTiles.has(t)) {
+        const key = origTiles[t].join(',');
+        if(!tileCache.has(key)) { tileCache.set(key, t); }
+      }
+    }
+    for (let cy = 0; cy < TH; cy++) {
+      for (let cx = 0; cx < TW; cx++) {
+        const origTileIdx = L.map[cy * TW + cx];
+        const origTile = origTiles[origTileIdx];
+        let bytes = new Uint8Array(64);
+        let hasColorPixel = false;
+        for (let py = 0; py < 8; py++) {
+          for (let px = 0; px < 8; px++) {
+            const globalX = cx * 8 + px;
+            const globalY = cy * 8 + py;
+            const twColor = twMap[globalY * CANVAS_W + globalX];
+            if (twColor > 0) {
+              bytes[py * 8 + px] = twColor;
+              hasColorPixel = true;
+            } else {
+              bytes[py * 8 + px] = origTile[py * 8 + px];
+            }
+          }
+        }
+        if (!hasColorPixel) {
+          newMap[cy * TW + cx] = origTileIdx;
+        } else {
+          const key = bytes.join(',');
+          if (tileCache.has(key)) {
+            newMap[cy * TW + cx] = tileCache.get(key);
+          } else {
+            while(nextFreeTile < TILEN && usedTiles.has(nextFreeTile)) { nextFreeTile++; }
+            if (nextFreeTile < TILEN) {
+              L.tiles[nextFreeTile].set(bytes);
+              usedTiles.add(nextFreeTile);
+              tileCache.set(key, nextFreeTile);
+              newMap[cy * TW + cx] = nextFreeTile;
+              nextFreeTile++;
+            } else {
+              newMap[cy * TW + cx] = 0;
+            }
+          }
+        }
+      }
+    }
+    L.map.set(newMap);
+    twMap.fill(0);
+    twHistory = [];
+    twCursor = {x: 0, y: 0};
+    twStart = {x: 0, y: 0};
+    twMode = false;
+    $('#btnTwMode').style.display = '';
+    $('#btnTwDone').style.display = 'none';
+    $('#twSpacingControls').style.display = 'none';
+    $('#twLineSpacingControls').style.display = 'none';
+    $('#footerHint').textContent = 'Levý klik = vložit · Pravý = pipeta · [ ] dlaždice · 0–9 barva/kolize · Q/A zoom';
+    mark('world', 'ov', 'pick', 'tile', 'code');
+  });
+}
+
+function openFontGenerator() {
+  if(document.getElementById("twGeneratorWindow")) return;
+  let gw=8, gh=8;
+  let currentGlyph="A";
+  let glyphPixels=[];
+  let glyphColors=[];
+  let currentColor=15;
+  const savedGlyphs={};
+
+  const win=document.createElement("div");
+  win.id="twGeneratorWindow";
+  win.innerHTML=`
+<div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:10px;">
+    <button id="twCloseGen">Zavřít</button>
+    <button id="twResetFont" style="background:#a33; color:white;">🔄 Základní font</button>
+    <label>Šířka: <input id="twGlyphWidth" type="number" value="8" min="1" max="64" style="width:50px;"></label>
+    <label>Výška: <input id="twGlyphHeight" type="number" value="8" min="1" max="64" style="width:50px;"></label>
+    <button id="twResizeGlyph">Změnit mřížku</button>
+    <button id="twSaveGlyph">Uložit znak</button>
+    <button id="twLoadFont">📥 Nahrát font.h</button>
+    <button id="twDownloadFont" style="background:#2a6; color:black; font-weight:bold;">💾 Stáhnout font.h</button>
+    <span id="twSelectedGlyph" style="margin-left:auto; font-weight:bold;">Znak: A</span>
+</div>
+<hr style="border-color:#555;">
+<div style="margin-bottom:10px;">
+    <strong>Barva:</strong>
+    <div id="twColorPalette" style="display:inline-block; margin-left:10px;"></div>
+</div>
+<hr style="border-color:#555;">
+<div id="twKeyboard" style="text-align:center; margin-bottom:10px;"></div>
+<hr style="border-color:#555;">
+<div id="twGlyphGrid" style="display:flex; justify-content:center;"></div>
+<input type="file" id="twFontFileInput" accept=".h,.txt" style="display:none;">
+`;
+
+  document.body.appendChild(win);
+
+  const palette=win.querySelector("#twColorPalette");
+  const bgBtn=document.createElement("div");
+  bgBtn.style.background="black";
+  bgBtn.style.border="3px solid white";
+  bgBtn.title="Barva 0: Pozadí";
+  bgBtn.onclick=()=>{
+    currentColor=0;
+    palette.querySelectorAll("div").forEach((d,idx)=>{
+      d.style.border=idx===0?"3px solid white":"1px solid #666";
+    });
+  };
+  palette.appendChild(bgBtn);
+
+  for(let i=1;i<16;i++) {
+    const rgb=TW_MSX_COLORS[i];
+    const btn=document.createElement("div");
+    btn.style.background=`rgb(${rgb[0]},${rgb[1]},${rgb[2]})`;
+    btn.title=`Barva ${i}`;
+    btn.onclick=()=>{
+      currentColor=i;
+      palette.querySelectorAll("div").forEach((d,idx)=>{
+        d.style.border=idx===i?"3px solid white":"1px solid #666";
+      });
+    };
+    palette.appendChild(btn);
+  }
+
+  win.querySelector("#twCloseGen").onclick=()=>win.remove();
+  win.querySelector("#twResetFont").onclick=()=>{ twResetToDefaultFont(); win.remove(); };
+
+  function updateKeyboardColors() {
+    const keyboard=win.querySelector("#twKeyboard");
+    const buttons=keyboard.querySelectorAll("button");
+    buttons.forEach(btn=>{
+      const ch=btn.dataset.char;
+      btn.style.background=savedGlyphs[ch]?"#2a6":"#622";
+    });
+  }
+
+  function createKeyboard() {
+    const keyboard=win.querySelector("#twKeyboard");
+    keyboard.innerHTML="";
+    const rows=["1234567890","QWERTYUIOP","ASDFGHJKL","ZXCVBNM",".,:!?;'-"," "];
+    rows.forEach(row=>{
+      const line=document.createElement("div");
+      line.style.marginBottom="4px";
+      for(const ch of row) {
+        const btn=document.createElement("button");
+        btn.textContent=ch===" "?"[mezera]":ch;
+        btn.dataset.char=ch;
+        btn.style.width=ch===" "?"80px":"32px";
+        btn.style.background=savedGlyphs[ch]?"#2a6":"#622";
+        btn.onclick=()=>{
+          currentGlyph=ch;
+          win.querySelector("#twSelectedGlyph").textContent="Znak: "+(ch===" "?"[mezera]":ch);
+          if(savedGlyphs[ch]) {
+            gw=savedGlyphs[ch].pixels[0].length;
+            gh=savedGlyphs[ch].pixels.length;
+            win.querySelector("#twGlyphWidth").value=gw;
+            win.querySelector("#twGlyphHeight").value=gh;
+            glyphPixels=savedGlyphs[ch].pixels.map(row=>row.split('').map(c=>c==="1"?1:0));
+            glyphColors=savedGlyphs[ch].colors ? savedGlyphs[ch].colors.slice() : [];
+            drawGrid();
+          } else {
+            createGrid();
+          }
+        };
+        line.appendChild(btn);
+      }
+      keyboard.appendChild(line);
+    });
+  }
+
+  function createGrid() {
+    gw=parseInt(win.querySelector("#twGlyphWidth").value)||8;
+    gh=parseInt(win.querySelector("#twGlyphHeight").value)||8;
+    glyphPixels=[];
+    glyphColors=[];
+    for(let y=0;y<gh;y++) {
+      let row=[];
+      let colorRow=[];
+      for(let x=0;x<gw;x++) {
+        row.push(0);
+        colorRow.push(0);
+      }
+      glyphPixels.push(row);
+      glyphColors.push(colorRow);
+    }
+    drawGrid();
+  }
+
+  function drawGrid() {
+    const grid=win.querySelector("#twGlyphGrid");
+    grid.innerHTML="";
+    grid.style.display="grid";
+    grid.style.gridTemplateColumns="repeat("+gw+", 24px)";
+    grid.style.gap="1px";
+    grid.style.background="#444";
+    grid.style.padding="1px";
+    for(let y=0;y<gh;y++) {
+      for(let x=0;x<gw;x++) {
+        const p=document.createElement("div");
+        p.style.width="24px";
+        p.style.height="24px";
+        p.style.cursor="pointer";
+        if(glyphPixels[y][x]) {
+          const rgb=TW_MSX_COLORS[glyphColors[y][x]]||TW_MSX_COLORS[15];
+          p.style.background=`rgb(${rgb[0]},${rgb[1]},${rgb[2]})`;
+        } else {
+          p.style.background="black";
+        }
+        p.onmousedown=(e)=>{
+          e.preventDefault();
+          glyphPixels[y][x]=glyphPixels[y][x]?0:1;
+          if(glyphPixels[y][x]) {
+            glyphColors[y][x]=currentColor;
+          }
+          if(glyphPixels[y][x]) {
+            const rgb=TW_MSX_COLORS[glyphColors[y][x]]||TW_MSX_COLORS[15];
+            p.style.background=`rgb(${rgb[0]},${rgb[1]},${rgb[2]})`;
+          } else {
+            p.style.background="black";
+          }
+        };
+        grid.appendChild(p);
+      }
+    }
+  }
+
+  win.querySelector("#twResizeGlyph").onclick=()=>createGrid();
+  win.querySelector("#twSaveGlyph").onclick=()=>{
+    const pixelStrings = glyphPixels.map(row => row.map(v=>v?"1":"0").join(''));
+    savedGlyphs[currentGlyph]={ pixels: pixelStrings, colors: glyphColors.map(row => row.slice()) };
+    updateKeyboardColors();
+    const displayName=currentGlyph===" "?"[mezera]":currentGlyph;
+    alert(`Znak '${displayName}' uložen.`);
+  };
+  win.querySelector("#twLoadFont").onclick=()=>{ win.querySelector("#twFontFileInput").click(); };
+  win.querySelector("#twFontFileInput").onchange=(e)=>{
+    const file=e.target.files[0];
+    if(!file)return;
+    const reader=new FileReader();
+    reader.onload=(event)=>{ parseFontFile(event.target.result); };
+    reader.readAsText(file);
+    e.target.value="";
+  };
+
+  function parseFontFile(content) {
+    const lines=content.split("\n");
+    let currentChar=null, currentRows=[], inPixelBlock=false;
+    for(let i=0;i<lines.length;i++) {
+      const line=lines[i];
+      const pixelMatch=line.match(/font_(\w+)\s*\[\s*\]/);
+      if(pixelMatch && line.indexOf("_colors")===-1) {
+        const rawName=pixelMatch[1];
+        currentChar=rawName==="space"?" ":rawName;
+        currentRows=[];
+        inPixelBlock=true;
+      }
+      if(inPixelBlock && currentChar!==null) {
+        const rowMatches=line.matchAll(/"([01]+)"/g);
+        for(const m of rowMatches) currentRows.push(m[1]);
+        if(line.indexOf("};")!==-1 && currentRows.length>0) {
+          savedGlyphs[currentChar]={ pixels:currentRows.slice(), colors:null };
+          currentChar=null; currentRows=[]; inPixelBlock=false;
+        }
+      }
+    }
+    currentChar=null; let currentColors=[], inColorBlock=false;
+    for(let i=0;i<lines.length;i++) {
+      const line=lines[i];
+      const colorMatch=line.match(/font_(\w+)_colors\s*\[\s*\]/);
+      if(colorMatch) {
+        const rawName=colorMatch[1];
+        currentChar=rawName==="space"?" ":rawName;
+        currentColors=[]; inColorBlock=true;
+      }
+      if(inColorBlock && currentChar!==null) {
+        const rowMatch=line.match(/\{([^}]+)\}/);
+        if(rowMatch) {
+          const nums=rowMatch[1].split(",").map(n=>parseInt(n.trim()));
+          currentColors.push(nums);
+        }
+        if(line.indexOf("};")!==-1 && currentColors.length>0) {
+          if(savedGlyphs[currentChar]) savedGlyphs[currentChar].colors=currentColors.slice();
+          currentChar=null; currentColors=[]; inColorBlock=false;
+        }
+      }
+    }
+    twCustomFont = savedGlyphs;
+    twUseCustomOnly = true;
+    updateKeyboardColors();
+    alert(`Font nahrán. Počet znaků: ${Object.keys(savedGlyphs).length}\nNyní se bude používat POUZE tento font.`);
+  }
+
+  win.querySelector("#twDownloadFont").onclick=()=>{
+    const savedChars=Object.keys(savedGlyphs);
+    if(savedChars.length===0) { alert("Nejsou uloženy žádné znaky!"); return; }
+    const filename=prompt("Zadej název souboru (bez přípony .h):","muj_font");
+    if(!filename)return;
+    let content="// Font vygenerovany MSX Psacim strojem\n";
+    const displayChars=savedChars.map(c=>c===" "?"[mezera]":c).join(", ");
+    content+="// Exportovano znaku: "+savedChars.length+" ("+displayChars+")\n\n";
+    for(const ch of savedChars) {
+      const g=savedGlyphs[ch];
+      const trimWidth = g.pixels[0].length;
+      const trimHeight = g.pixels.length;
+      const cName=ch===" "?"space":ch;
+      const displayName=ch===" "?"mezera":ch;
+      content+=`// Znak: ${displayName} (${trimWidth}x${trimHeight})\n`;
+      content+=`const char font_${cName}[][${trimWidth+1}] = {\n`;
+      for(let y=0;y<g.pixels.length;y++) {
+        content+=`    "${g.pixels[y]}"`;
+        if(y<g.pixels.length-1) content+=",";
+        content+="\n";
+      }
+      content+="};\n\n";
+      if(g.colors && g.colors.length > 0) {
+        content+=`const unsigned char font_${cName}_colors[][${trimWidth}] = {\n`;
+        for(let y=0;y<g.colors.length;y++) {
+          content+="    {";
+          for(let x=0;x<g.colors[y].length;x++) {
+            content+=g.colors[y][x];
+            if(x<g.colors[y].length-1) content+=",";
+          }
+          content+="}";
+          if(y<g.colors.length-1) content+=",";
+          content+="\n";
+        }
+        content+="};\n\n";
+      }
+    }
+    download(filename+".h", content);
+  };
+
+  createKeyboard();
+  createGrid();
+}
+
+$('#btnTwFontGen').onclick = () => { openFontGenerator(); };
+$('#btnTwMode').onclick = () => {
+  twMode = true;
+  twMap.fill(0);
+  twCursor = {x: 0, y: 0};
+  twStart = {x: 0, y: 0};
+  twHistory = [];
+  $('#btnTwMode').style.display = 'none';
+  $('#btnTwDone').style.display = '';
+  $('#twSpacingControls').style.display = 'inline-block';
+  $('#twLineSpacingControls').style.display = 'inline-block';
+  $('#footerHint').textContent = 'REŽIM PSANÍ: Pište na klávesnici. Enter = nový řádek, Backspace = smazat. Klik myší = přesunout kurzor.';
+  mark('ov');
+};
+$('#btnTwDone').onclick = () => { finalizeTypewriter(); };
+$('#worldStack').addEventListener('click', (e) => {
+  if(!twMode) return;
+  const r = cvW.getBoundingClientRect();
+  twCursor.x = Math.floor((e.clientX - r.left) / r.width * CANVAS_W);
+  twCursor.y = Math.floor((e.clientY - r.top) / r.height * CANVAS_H);
+  twStart.x = twCursor.x;
+  twStart.y = twCursor.y;
+  mark('ov');
+});
+$('#twDecSpacing').onclick = () => { if(twCharSpacing > 0) { twCharSpacing--; $('#twSpacingVal').textContent = twCharSpacing; } };
+$('#twIncSpacing').onclick = () => { twCharSpacing++; $('#twSpacingVal').textContent = twCharSpacing; };
+$('#twDecLineSpacing').onclick = () => { if(twLineSpacing > 0) { twLineSpacing--; $('#twLineSpacingVal').textContent = twLineSpacing; } };
+$('#twIncLineSpacing').onclick = () => { twLineSpacing++; $('#twLineSpacingVal').textContent = twLineSpacing; };
+
+// ============================================================
+// === SPRITE EDITOR ===
+// ============================================================
+const cvPr=$('#cvPrev'),ctxPr=cvPr.getContext('2d');
+const F=()=>P.spr.frames[ui.frame];
+let spriteIsDrawing=false;
+
+function renderFrames(){
+  const box=$('#frList');box.innerHTML='';
+  P.spr.frames.forEach((f,i)=>{const b=document.createElement('button');b.className=i===ui.frame?'on':'';b.innerHTML=`<span>${i+1}. ${f.name||'frame'}</span>`;b.onclick=()=>{ui.frame=i;mark('frames','spr','prev');save();};box.appendChild(b);});
+  $('#frCount').textContent=P.spr.frames.length+'/'+MAXF;
+  $('#frName').value=F()?F().name:'';
+  $('#sprName').value=P.spr.name;
+  $('#prevInfo').textContent=(ui.frame+1)+'/'+P.spr.frames.length;
+  $('#ckOnion').checked=ui.onion;
+  $('#prevZoomLbl').textContent=ui.prevZoom+'×';
+}
+function buildSpriteGrid(){
+  const grid=$('#spriteGrid');
+  grid.innerHTML='';
+  for(let y=0;y<32;y++){
+    for(let x=0;x<16;x++){
+      const pixel=document.createElement('div');
+      pixel.classList.add('sprite-pixel');
+      pixel.dataset.x=x;pixel.dataset.y=y;
+      const onion=document.createElement('div');
+      onion.className='sprite-onion';
+      pixel.appendChild(onion);
+      pixel.addEventListener('mousedown',e=>{
+        e.preventDefault();
+        if(e.button===2){const f=F();if(f){const v=f.px[y*16+x];if(v>0){ui.color=v;mark('pal');}}return;}
+        spriteIsDrawing=true;
+        paintSpritePixel(x,y);
+      });
+      pixel.addEventListener('mouseenter',()=>{if(spriteIsDrawing)paintSpritePixel(x,y);});
+      grid.appendChild(pixel);
+    }
+  }
+  grid.addEventListener('contextmenu',e=>e.preventDefault());
+  window.addEventListener('mouseup',()=>{spriteIsDrawing=false;});
+}
+function paintSpritePixel(x,y){
+  const f=F();if(!f)return;
+  const color=ui.color;
+  const yPart=y<16?0:16;
+  const partLabel=y<16?"VRŠEK":"SPODEK";
+  const nameKey=`${ui.frame}_${yPart}_${color}`;
+  if(color>0 && !spriteNames[nameKey]){
+    let alreadyUsed=false;
+    outer3:for(let yy=0;yy<32;yy++){for(let xx=0;xx<16;xx++){if(f.px[yy*16+xx]===color && (yy<16?0:16)===yPart && !(xx===x&&yy===y)){const otherKey=`${ui.frame}_${(yy<16?0:16)}_${color}`;if(spriteNames[otherKey]){spriteNames[nameKey]=spriteNames[otherKey];alreadyUsed=true;break outer3;}}}}
+    if(!alreadyUsed){
+      const defaultName=`vrstva_${color}`;
+      const enteredName=prompt(`Nová barva (index ${color}) na pozici [${partLabel}] pro Snímek ${ui.frame+1}!\nZadej název vrstvy:`,defaultName);
+      spriteIsDrawing=false;
+      if(enteredName && enteredName.trim()!==""){spriteNames[nameKey]=enteredName.trim().toLowerCase().replace(/[^a-z0-9_]/g,"_");}else{spriteNames[nameKey]=defaultName;}
+    }
+  }
+  if(color===0){
+    if(f.px[y*16+x]!==0){const old=f.px[y*16+x];f.px[y*16+x]=0;rec('s'+ui.frame+'_'+(y*16+x),{u:()=>{f.px[y*16+x]=old;},r:()=>{f.px[y*16+x]=0;}});}
+  }else{
+    if(f.px[y*16+x]!==color){const old=f.px[y*16+x];f.px[y*16+x]=color;rec('s'+ui.frame+'_'+(y*16+x),{u:()=>{f.px[y*16+x]=old;},r:()=>{f.px[y*16+x]=color;}});}
+  }
+  mark('spr','prev');save();generateMSXCode();updateLayerButtons();
+}
+function renderSpriteGrid(){
+  const f=F();if(!f)return;
+  const prev=ui.onion&&ui.frame>0?P.spr.frames[ui.frame-1]:null;
+  for(let y=0;y<32;y++){for(let x=0;x<16;x++){
+    const cell=document.querySelector(`.sprite-pixel[data-x="${x}"][data-y="${y}"]`);if(!cell)continue;
+    const onionCell=cell.querySelector('.sprite-onion');
+    const colorId=f.px[y*16+x];
+    cell.style.backgroundColor=colorId!==0?css(cur().pal[colorId]):'transparent';
+    if(prev&&prev.px[y*16+x]!==0&&colorId===0){onionCell.style.backgroundColor='rgba(255,255,255,0.35)';}else{onionCell.style.backgroundColor='transparent';}
+  }}
+}
+function updateLayerButtons(){
+  const btnContainer=$('#layer-buttons');if(!btnContainer)return;
+  btnContainer.innerHTML='';
+  const usedInParts={0:new Set(),16:new Set()};
+  const f=F();if(!f)return;
+  for(let y=0;y<32;y++){for(let x=0;x<16;x++){if(f.px[y*16+x]!==0){usedInParts[y<16?0:16].add(f.px[y*16+x]);}}}
+  if(usedInParts[0].size===0 && usedInParts[16].size===0){btnContainer.innerHTML='<span style="color:#666;font-size:11px;padding:5px;">Zatím žádné barevné vrstvy. Začni kreslit!</span>';return;}
+  [0,16].forEach(yPart=>{
+    if(usedInParts[yPart].size>0){
+      const header=document.createElement('div');
+      header.style.cssText='font-size:10px;color:#ffaa00;margin:5px 0 3px 0;font-weight:bold;';
+      header.innerText=yPart===0?"--- VRŠEK (řádky 0-15) ---":"--- SPODEK (řádky 16-31) ---";
+      btnContainer.appendChild(header);
+      Array.from(usedInParts[yPart]).sort((a,b)=>a-b).forEach(colorId=>{
+        const cObj=cur().pal[colorId];if(!cObj)return;
+        const nameKey=`${ui.frame}_${yPart}_${colorId}`;
+        const sName=spriteNames[nameKey]||`vrstva_${colorId}`;
+        const row=document.createElement('div');
+        row.classList.add('layer-row');
+        row.style.borderLeftColor=css(cObj);
+        row.innerHTML=`<span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><strong>${sName}</strong> <small style="color:#7d8798;">(barva ${colorId})</small></span><button onclick="renameSpriteLayer(${yPart},${colorId})" style="margin-left:4px;">✏️ Přejmenovat</button>`;
+        btnContainer.appendChild(row);
+      });
+    }
+  });
+}
+function renameSpriteLayer(yPart,colorId){
+  const nameKey=`${ui.frame}_${yPart}_${colorId}`;
+  const currentName=spriteNames[nameKey]||`vrstva_${colorId}`;
+  const newName=prompt(`Zadej nový název pro tuto vrstvu (barva ${colorId}):`,currentName);
+  if(newName && newName.trim()!==""){spriteNames[nameKey]=newName.trim().toLowerCase().replace(/[^a-z0-9_]/g,"_");updateLayerButtons();generateMSXCode();save();}
+}
+let previewFrame=0,animInterval=null;
+function tickAnimation(){
+  const canvas=document.getElementById('cvPrev');if(!canvas)return;
+  const ctx=canvas.getContext('2d');
+  const z=ui.prevZoom;
+  canvas.width=16*z;canvas.height=32*z;
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  if(P.spr.frames.length===0)return;
+  if(previewFrame>=P.spr.frames.length)previewFrame=0;
+  const f=P.spr.frames[previewFrame];
+  for(let y=0;y<32;y++){for(let x=0;x<16;x++){if(f.px[y*16+x]!==0){ctx.fillStyle=css(cur().pal[f.px[y*16+x]]);ctx.fillRect(x*z,y*z,z,z);}}}
+  previewFrame=(previewFrame+1)%P.spr.frames.length;
+}
+function restartAnimation(){clearInterval(animInterval);animInterval=setInterval(tickAnimation,ui.speed||160);}
+function renderPrev(){
+  if(!ui.play){
+    const f=F();if(!f)return;
+    const z=ui.prevZoom;
+    cvPr.width=16*z;cvPr.height=32*z;
+    ctxPr.fillStyle='#000000';ctxPr.fillRect(0,0,cvPr.width,cvPr.height);
+    for(let y=0;y<SH;y++)for(let x=0;x<SW;x++){const v=f.px[y*SW+x];if(!v)continue;ctxPr.fillStyle=css(cur().pal[v]);ctxPr.fillRect(x*z,y*z,z,z);}
+  }
+}
+function framesStruct(fn){
+  const old=P.spr.frames.slice(),oc=ui.frame;fn();
+  const nx=P.spr.frames.slice(),nc=ui.frame;
+  rec('frames',{u:()=>{P.spr.frames=old;ui.frame=clamp(oc,0,old.length-1);mark('frames','spr','prev');},r:()=>{P.spr.frames=nx;ui.frame=clamp(nc,0,nx.length-1);mark('frames','spr','prev');}});
+  mark('frames','spr','prev');
+}
+$('#frAdd').onclick=()=>{if(P.spr.frames.length>=MAXF){alert('Max 16 snímků.');return;}act(()=>framesStruct(()=>{P.spr.frames.push(newFrame('frame'+(P.spr.frames.length+1)));ui.frame=P.spr.frames.length-1;}));};
+$('#frDup').onclick=()=>{if(P.spr.frames.length>=MAXF){alert('Max 16 snímků.');return;}act(()=>framesStruct(()=>{const f=F();P.spr.frames.splice(ui.frame+1,0,{name:f.name+'_kopie',px:f.px.slice()});ui.frame++;}));};
+$('#frDel').onclick=()=>{if(P.spr.frames.length<2){alert('Musí zůstat aspoň 1 snímek.');return;}act(()=>framesStruct(()=>{P.spr.frames.splice(ui.frame,1);ui.frame=clamp(ui.frame,0,P.spr.frames.length-1);}));};
+$('#frUp').onclick=()=>{if(ui.frame<1)return;act(()=>framesStruct(()=>{const a=P.spr.frames;[a[ui.frame-1],a[ui.frame]]=[a[ui.frame],a[ui.frame-1]];ui.frame--;}));};
+$('#frDown').onclick=()=>{if(ui.frame>=P.spr.frames.length-1)return;act(()=>framesStruct(()=>{const a=P.spr.frames;[a[ui.frame+1],a[ui.frame]]=[a[ui.frame],a[ui.frame+1]];ui.frame++;}));};
+$('#frName').addEventListener('input',e=>{const f=F(),o=f.name;f.name=e.target.value;rec('fn'+ui.frame,{u:()=>{f.name=o;},r:()=>{f.name=e.target.value;}});mark('frames');save();});
+$('#frName').addEventListener('change',end);
+$('#sprName').addEventListener('input',e=>{P.spr.name=e.target.value;save();});
+$('#prevPlay').onclick=()=>{ui.play=!ui.play;$('#prevPlay').textContent=ui.play?'⏸':'▶';if(ui.play){restartAnimation();}else{clearInterval(animInterval);renderPrev();}};
+$('#prevSpeed').onchange=e=>{ui.speed=clamp(+e.target.value||160,40,2000);e.target.value=ui.speed;if(ui.play)restartAnimation();save();};
+$('#ckOnion').onchange=e=>{ui.onion=e.target.checked;mark('spr');save();};
+$('#prevZoomIn').onclick=()=>{ui.prevZoom=clamp(ui.prevZoom+1,1,8);mark('prev');save();};
+$('#prevZoomOut').onclick=()=>{ui.prevZoom=clamp(ui.prevZoom-1,1,8);mark('prev');save();};
+$('#sprMirror').onclick=()=>{
+  const f=F();if(!f)return;
+  act(()=>{
+    const old=f.px.slice();
+    for(let y=0;y<32;y++){for(let x=0;x<8;x++){const temp=f.px[y*16+x];f.px[y*16+x]=f.px[y*16+(15-x)];f.px[y*16+(15-x)]=temp;}}
+    rec('mirror'+ui.frame,{u:()=>{f.px.set(old);},r:()=>{for(let y=0;y<32;y++)for(let x=0;x<8;x++){const temp=f.px[y*16+x];f.px[y*16+x]=f.px[y*16+(15-x)];f.px[y*16+(15-x)]=temp;}}});
+    mark('spr','prev');generateMSXCode();
+  });
+};
+$('#sprClear').onclick=()=>{
+  const f=F();if(!f)return;
+  if(!confirm('Vymazat celý snímek?'))return;
+  act(()=>{const old=f.px.slice();f.px.fill(0);rec('clear'+ui.frame,{u:()=>{f.px.set(old);},r:()=>{f.px.fill(0);}});mark('spr','prev');generateMSXCode();});
+};
+$('#sprNew').onclick=newSpriteProject;
+
+function buildSpriteFieldName(projName, part, layerName, color, frameNum){
+  return `G_Sprite_${part}_${projName}_${layerName}_barva_${color}_frame${frameNum}`;
+}
+
+$('#sprSave').onclick=()=>{
+  const projName=cName(P.spr.name)||'projekt';
+  let s=`/* =========================================================================\n   ČISTÁ DATA SPRITŮ PRO VYSOKOU POSTAVU (16x32 rozsekaná na 16x16)\n   ========================================================================= */\n`;
+  s+=`#ifndef ${projName.toUpperCase()}_DATA_H\n#define ${projName.toUpperCase()}_DATA_H\n\n`;
+  P.spr.frames.forEach((f,i)=>{
+    const frameNum=i+1,px=f.px;
+    for(let color=1;color<=15;color++){
+      const topBytes=[];
+      for(let row=0;row<8;row++){let b=0;for(let x=0;x<8;x++){if(px[row*16+x]===color)b|=(1<<(7-x));}topBytes.push(b);}
+      for(let row=0;row<8;row++){let b=0;for(let x=0;x<8;x++){if(px[(row+8)*16+x]===color)b|=(1<<(7-x));}topBytes.push(b);}
+      for(let row=0;row<8;row++){let b=0;for(let x=0;x<8;x++){if(px[row*16+(8+x)]===color)b|=(1<<(7-x));}topBytes.push(b);}
+      for(let row=0;row<8;row++){let b=0;for(let x=0;x<8;x++){if(px[(row+8)*16+(8+x)]===color)b|=(1<<(7-x));}topBytes.push(b);}
+      const bottomBytes=[];
+      for(let row=0;row<8;row++){let b=0;for(let x=0;x<8;x++){if(px[(row+16)*16+x]===color)b|=(1<<(7-x));}bottomBytes.push(b);}
+      for(let row=0;row<8;row++){let b=0;for(let x=0;x<8;x++){if(px[(row+24)*16+x]===color)b|=(1<<(7-x));}bottomBytes.push(b);}
+      for(let row=0;row<8;row++){let b=0;for(let x=0;x<8;x++){if(px[(row+16)*16+(8+x)]===color)b|=(1<<(7-x));}bottomBytes.push(b);}
+      for(let row=0;row<8;row++){let b=0;for(let x=0;x<8;x++){if(px[(row+24)*16+(8+x)]===color)b|=(1<<(7-x));}bottomBytes.push(b);}
+      if(topBytes.some(b=>b!==0)){
+        const nameKey=`${i}_0_${color}`;
+        const layerName=spriteNames[nameKey]||`vrstva_${color}`;
+        const fieldName=buildSpriteFieldName(projName,'vrsek',layerName,color,frameNum);
+        s+=`// Snímek: ${frameNum} | Část: VRŠEK\n`;
+        s+=`const unsigned char ${fieldName}[] = {\n`;
+        for(let r=0;r<4;r++)s+='  '+topBytes.slice(r*8,r*8+8).map(h8).join(', ')+',\n';
+        s+='};\n\n';
+      }
+      if(bottomBytes.some(b=>b!==0)){
+        const nameKey=`${i}_16_${color}`;
+        const layerName=spriteNames[nameKey]||`vrstva_${color}`;
+        const fieldName=buildSpriteFieldName(projName,'spodek',layerName,color,frameNum);
+        s+=`// Snímek: ${frameNum} | Část: SPODEK\n`;
+        s+=`const unsigned char ${fieldName}[] = {\n`;
+        for(let r=0;r<4;r++)s+='  '+bottomBytes.slice(r*8,r*8+8).map(h8).join(', ')+',\n';
+        s+='};\n\n';
+      }
+    }
+  });
+  s+=`/* =========================================================================\n   INDEXOVANÁ PALETA PRO SOUBOR S POSTAVOU\n   ========================================================================= */\n`;
+  s+=`// Formát MSXgl: 0xGRB (G=Zelená, R=Červená, B=Modrá v rozsahu 0 až 7)\n`;
+  s+=`const u16 G_Palette_${projName}[] = {\n`;
+  const linesPalette=[];
+  cur().pal.forEach((colorObj,idx)=>{
+    const msxHex=convertColorToMSXHex(colorObj).toUpperCase();
+    linesPalette.push(`    ${msxHex}${idx<15?',':' '} // Index ${idx}`);
+  });
+  s+=linesPalette.join('\n')+'\n};\n\n';
+  s+=`#endif\n`;
+  download(projName+'_data.h',s);
+};
+
+// ============================================================
+// === SPRITE LOAD WITH PALETTE (FIXED) ===
+// ============================================================
+$('#sprLoad').onclick=()=>pickFile(txt=>{
+  const arrs=parseC(txt);
+  if(!arrs.length)throw new Error('žádné C pole');
+  
+  // Load palette if found
+  const ap=arrs.find(a=>/Palette/i.test(a.name));
+  if(ap){
+    const p=parsePal(ap.nums);
+    if(p){
+      act(()=>{
+        const L=cur();
+        const old=L.pal.map(c=>c.slice());
+        L.pal=p;
+        rec('palAll',{u:()=>{L.pal=old;},r:()=>{L.pal=p.map(c=>c.slice());}});
+      });
+    }
+  }
+  
+  const spriteArrays=arrs.filter(a=>/G_Sprite_/i.test(a.name)&&/frame\d+/i.test(a.name));
+  if(spriteArrays.length>0){
+    const result=parseSpriteLayers(spriteArrays);
+    if(result.frames.length>0){
+      P.spr.frames=result.frames;
+      spriteNames=result.spriteNames;
+      ui.frame=0;
+      refresh();
+      return;
+    }
+  }
+  throw new Error('nenalezena data snímků ve formátu G_Sprite_*_frameN');
+});
+
+function parseSpriteLayers(arrays){
+  const frames={},names={};
+  const sorted=[...arrays].sort((a,b)=>(parseInt(a.name.match(/barva_(\d+)/i)?.[1]||0))-(parseInt(b.name.match(/barva_(\d+)/i)?.[1]||0)));
+  sorted.forEach(arr=>{
+    const name=arr.name;
+    const fm=name.match(/frame(\d+)/i);if(!fm)return;
+    const frameNum=parseInt(fm[1])-1;
+    const isTop=/vrsek/i.test(name),isBottom=/spodek/i.test(name);
+    if(!isTop&&!isBottom)return;
+    const cm=name.match(/barva_(\d+)/i);if(!cm)return;
+    const color=parseInt(cm[1]);if(color===0)return;
+    const mask=arr.nums;if(mask.length!==32)return;
+    if(!frames[frameNum])frames[frameNum]=new Uint8Array(512);
+    const yPart=isTop?0:16;
+    const blocks=[{xStart:0,yStart:yPart},{xStart:0,yStart:yPart+8},{xStart:8,yStart:yPart},{xStart:8,yStart:yPart+8}];
+    let byteIdx=0;
+    blocks.forEach(b=>{for(let row=0;row<8;row++){const byteVal=mask[byteIdx++];for(let x=0;x<8;x++){if((byteVal&(1<<(7-x)))!==0){frames[frameNum][(b.yStart+row)*16+(b.xStart+x)]=color;}}}});
+    const part=isTop?'vrsek':'spodek';
+    const lm=name.match(new RegExp(`_${part}_([a-z0-9_]+)_([a-z0-9_]+)_barva_`,'i'));
+    let layerName='vrstva_'+color;
+    if(lm&&lm[2])layerName=lm[2];
+    names[`${frameNum}_${yPart}_${color}`]=layerName;
+  });
+  const result=[];
+  Object.keys(frames).map(Number).sort((a,b)=>a-b).forEach(num=>{if(num>=0&&num<MAXF)result.push({name:'frame'+(num+1),px:frames[num]});});
+  return {frames:result,spriteNames:names};
+}
+
+function generateMSXCode(){
+  const output=$('#output');if(!output)return;
+  const projName=cName(P.spr.name)||'projekt';
+  const activeCombinations=[];
+  P.spr.frames.forEach((f,fIdx)=>{[0,16].forEach(yPart=>{
+    const present=new Set();
+    for(let y=yPart;y<yPart+16;y++)for(let x=0;x<16;x++){if(f.px[y*16+x]!==0)present.add(f.px[y*16+x]);}
+    Array.from(present).sort((a,b)=>a-b).forEach(colorId=>activeCombinations.push({fIdx,yPart,colorId}));
+  });});
+  if(activeCombinations.length===0){output.value='// Namaluj něco barevného...';return;}
+  let finalCode=`/* =========================================================================\n   ČISTÁ DATA SPRITŮ PRO VYSOKOU POSTAVU (16x32 rozsekaná na 16x16)\n   ========================================================================= */\n\n`;
+  [0,16].forEach(yPart=>{
+    activeCombinations.filter(c=>c.yPart===yPart).forEach(comb=>{
+      const nameKey=`${comb.fIdx}_${comb.yPart}_${comb.colorId}`;
+      const rawName=spriteNames[nameKey]||`vrstva_${comb.colorId}`;
+      const f=P.spr.frames[comb.fIdx];
+      const blocks=[{xStart:0,yStart:comb.yPart},{xStart:0,yStart:comb.yPart+8},{xStart:8,yStart:comb.yPart},{xStart:8,yStart:comb.yPart+8}];
+      let bytes=[];
+      blocks.forEach(b=>{for(let y=b.yStart;y<b.yStart+8;y++){let byteVal=0;for(let x=b.xStart;x<b.xStart+8;x++){if(f.px[y*16+x]===comb.colorId)byteVal|=(1<<(7-(x-b.xStart)));}bytes.push('0x'+byteVal.toString(16).toUpperCase().padStart(2,'0'));}});
+      const fieldName=buildSpriteFieldName(projName,comb.yPart===0?'vrsek':'spodek',rawName,comb.colorId,comb.fIdx+1);
+      finalCode+=`// Snímek: ${comb.fIdx+1} | Část: ${comb.yPart===0?'VRŠEK':'SPODEK'}\n`;
+      finalCode+=`const unsigned char ${fieldName}[] = {\n    `;
+      for(let i=0;i<bytes.length;i++){finalCode+=bytes[i];if(i<bytes.length-1){finalCode+=', ';if((i+1)%8===0)finalCode+='\n    ';}}
+      finalCode+='\n};\n\n';
+    });
+  });
+  finalCode+=`/* =========================================================================\n   INDEXOVANÁ PALETA PRO SOUBOR S POSTAVOU\n   ========================================================================= */\n`;
+  finalCode+=`// Formát MSXgl: 0xGRB (G=Zelená, R=Červená, B=Modrá v rozsahu 0 až 7)\n`;
+  finalCode+=`const u16 G_Palette_${projName}[] = {\n`;
+  const linesPalette=[];
+  cur().pal.forEach((colorObj,idx)=>{
+    const msxHex=convertColorToMSXHex(colorObj).toUpperCase();
+    linesPalette.push(`    ${msxHex}${idx<15?',':' '} // Index ${idx}`);
+  });
+  finalCode+=linesPalette.join('\n')+'\n};\n';
+  output.value=finalCode;
+}
+
+$('#copyCode').onclick=()=>{const o=$('#output');if(o.value){navigator.clipboard.writeText(o.value).then(()=>{$('#copyCode').textContent='✅ Zkopírováno';setTimeout(()=>{$('#copyCode').textContent='📋 Kopírovat';},2000);});}};
+$('#copyMapCode').onclick=()=>{const o=$('#mapOutput');if(o.value){navigator.clipboard.writeText(o.value).then(()=>{$('#copyMapCode').textContent='✅ Zkopírováno';setTimeout(()=>{$('#copyMapCode').textContent='📋 Kopírovat';},2000);});}};
+
+let fileCb=null;
+function pickFile(cb){fileCb=cb;$('#fileIn').value='';$('#fileIn').click();}
+$('#fileIn').onchange=e=>{const f=e.target.files[0];if(!f||!fileCb)return;const rd=new FileReader();rd.onload=()=>{try{fileCb(String(rd.result),f.name);beep(500);}catch(err){alert('Chyba importu: '+err.message);}};rd.readAsText(f);};
+function showTab(which){
+  const w=which==='world';
+  $('#tabWorld').classList.toggle('active',w);
+  $('#tabSprite').classList.toggle('active',!w);
+  $('#tabBtnWorld').classList.toggle('on',w);
+  $('#tabBtnSprite').classList.toggle('on',!w);
+  (w?$('#palSlotWorld'):$('#palSlotSprite')).appendChild(palBlock);
+  if(w){mark('pick','world','ov','tile','code');}else{mark('spr','prev','frames');generateMSXCode();updateLayerButtons();}
+}
+$('#tabBtnWorld').onclick=()=>showTab('world');
+$('#tabBtnSprite').onclick=()=>showTab('sprite');
+$('#btnUndo').onclick=doUndo;$('#btnRedo').onclick=doRedo;
+let AC=null;
+function beep(f){if(!ui.sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.type='square';g.gain.value=.03;o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+.04);}catch(e){}}
+$('#btnSound').onclick=()=>{ui.sound=!ui.sound;$('#btnSound').textContent=ui.sound?'🔊':'🔇';beep(880);};
+
+window.addEventListener('keydown',e=>{
+  const t=e.target.tagName;
+  if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT')return;
+  
+  if(twMode) {
+    e.preventDefault();
+    if(e.key === 'Enter') {
+      twCursor.x = twStart.x;
+      twCursor.y += twLineSpacing;
+      mark('ov');
+      return;
+    }
+    if(e.key === 'Backspace') {
+      twEraseLast();
+      mark('ov');
+      return;
+    }
+    const ch = e.key === ' ' ? ' ' : e.key.toUpperCase();
+    if(twGetFont(ch)) {
+      const w = twDrawChar(ch, twCursor.x, twCursor.y);
+      twCursor.x += w + twCharSpacing;
+      mark('ov');
+    }
+    return;
+  }
+
+  if(e.ctrlKey&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?doRedo():doUndo();return;}
+  if(e.ctrlKey&&e.key.toLowerCase()==='y'){e.preventDefault();doRedo();return;}
+  if(e.ctrlKey&&e.key.toLowerCase()==='s'){e.preventDefault();saveNow();return;}
+  const k=e.key.toLowerCase();
+  if(k==='['){setTileSel(ui.tile-1);return;}
+  else if(k===']'){setTileSel(ui.tile+1);return;}
+  else if(k==='q'){setZoom(ui.zoom-0.25);return;}
+  else if(k==='a'){setZoom(ui.zoom+0.25);return;}
+  else if(/^[0-9]$/.test(k)){
+    const d=+k;
+    if(ui.mode==='col'&&$('#tabWorld').classList.contains('active')){ui.colType=d;mark('mode','ov');}
+    else{ui.color=d;mark('pal');}
+    return;
+  }
+});
+
+let rz=0;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>mark('pick','ov'),150);});
+function initResizeHandles(){
+  $$('.resize-handle').forEach(handle=>{
+    handle.addEventListener('pointerdown',function(e){
+      e.preventDefault();e.stopPropagation();
+      const dir=this.dataset.dir,targetId=this.dataset.target,targetEl=document.getElementById(targetId);
+      if(!targetEl)return;
+      this.classList.add('active');this.setPointerCapture(e.pointerId);
+      const startX=e.clientX,startY=e.clientY,startWidth=targetEl.offsetWidth,startHeight=targetEl.offsetHeight;
+      const isRightHandle=this.classList.contains('right'),isLeftHandle=this.classList.contains('left');
+      if(dir==='h')document.body.classList.add('resizing');else document.body.classList.add('resizing-v');
+      const onMove=ev=>{
+        if(dir==='h'){const dx=ev.clientX-startX;let w=isRightHandle?startWidth+dx:startWidth-dx;if(w>=100&&w<=600){targetEl.style.width=w+'px';targetEl.style.flex='0 0 '+w+'px';}}
+        else{const dy=ev.clientY-startY;let h=startHeight+dy;if(h>=50&&h<=500){targetEl.style.height=h+'px';targetEl.style.flex='0 0 '+h+'px';}}
+        mark('pick','ov','world');
+      };
+      const onUp=()=>{this.classList.remove('active');this.releasePointerCapture(e.pointerId);document.body.classList.remove('resizing','resizing-v');this.removeEventListener('pointermove',onMove);this.removeEventListener('pointerup',onUp);mark('pick','ov','world');};
+      this.addEventListener('pointermove',onMove);this.addEventListener('pointerup',onUp);
+    });
+  });
+}
+
+buildSpriteGrid();
+load();
+$('#ckGrid').checked=ui.grid;$('#prevSpeed').value=ui.speed;$('#tileGo').value=ui.tile;
+$('#prevPlay').textContent=ui.play?'⏸':'▶';
+refresh();renderPicker();
+if(ui.play)restartAnimation();
+generateMSXCode();
+generateMapCode();
+updateLayerButtons();
+initResizeHandles();
+setTimeout(()=>{renderPicker();},60);
+</script>
+</body>
+</html>

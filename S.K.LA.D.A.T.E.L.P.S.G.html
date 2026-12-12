@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<title>Skladatel - PSG Studio (Finální)</title>
+<style>
+* { box-sizing: border-box; }
+body { font-family: 'Courier New', monospace; background: #1a1a1a; color: #eee; margin: 20px; }
+h1 { text-align: center; color: #00ff00; }
+.controls { text-align: center; margin: 15px 0; display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; }
+button { background: #333; color: #00ff00; border: 2px solid #00ff00; padding: 8px 16px; cursor: pointer; font-family: monospace; font-weight: bold; }
+button:hover { background: #00ff00; color: #1a1a1a; }
+button.record-active { background: #ff0000; color: #fff; border-color: #ff0000; }
+button.active-toggle { background: #004400; color: #00ff00; }
+button.playing-on { background: #006600; color: #fff; border-color: #00ff00; }
+button.export-btn { border-color: #00aaff; color: #00aaff; }
+button.export-btn:hover { background: #00aaff; color: #1a1a1a; }
+input[type="text"] { background: #222; color: #00ff00; border: 2px solid #00ff00; padding: 8px; font-family: monospace; font-size: 14px; }
+input[type="number"] { background: #222; color: #00ff00; border: 2px solid #00ff00; padding: 8px; font-family: monospace; font-size: 14px; width: 80px; }
+input[type="range"] { width: 120px; }
+.control-group { display: flex; align-items: center; gap: 5px; background: #2a2a2a; padding: 5px 10px; border: 1px solid #444; }
+.control-group label { color: #ffaa00; font-weight: bold; }
+.grid-wrapper { position: relative; display: inline-block; margin: 10px auto; }
+.grid { display: inline-block; border: 2px solid #444; position: relative; }
+.row { display: flex; }
+.label { width: 160px; padding: 8px; background: #2a2a2a; border: 1px solid #444; font-weight: bold; color: #ffaa00; display: flex; align-items: center; justify-content: center; }
+.cell { width: 40px; height: 40px; border: 1px solid #444; background: #222; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: bold; color: #000; position: relative; }
+.cell:hover { background: #333; }
+.cell.playing { outline: 2px solid #ff66ff; outline-offset: -2px; z-index: 10; }
+.cell.note-C { background: #ff4444; } .cell.note-Cs { background: #ff8844; }
+.cell.note-D { background: #ffcc44; } .cell.note-Ds { background: #ccff44; }
+.cell.note-E { background: #44ff44; } .cell.note-F { background: #44ffcc; }
+.cell.note-Fs { background: #44ccff; } .cell.note-G { background: #4488ff; }
+.cell.note-Gs { background: #8844ff; } .cell.note-A { background: #cc44ff; }
+.cell.note-As { background: #ff44cc; } .cell.note-B { background: #ff4488; }
+.cell.sustain { background: repeating-linear-gradient(45deg, #ffffff, #ffffff 5px, #cccccc 5px, #cccccc 10px); color: #000; }
+.cell.stop { background: #ff0000; color: #fff; }
+.cell.preset { background: #ff66ff; color: #000; }
+.cell.noise { background: #ffff66; color: #000; }
+.cell .vol-indicator { position: absolute; bottom: 1px; right: 2px; font-size: 8px; color: #fff; text-shadow: 1px 1px 0 #000; pointer-events: none; }
+.row-A .label { color: #66ff66; } .row-B .label { color: #6666ff; }
+.row-C .label { color: #ff66ff; } .row-noise .label { color: #ffff66; }
+.notes-row { display: flex; margin: 20px auto; justify-content: center; align-items: center; }
+.note { width: 50px; height: 50px; border: 1px solid #444; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 14px; cursor: pointer; color: #000; margin: 0 2px; }
+.note.selected { border: 3px solid #ffaa00; }
+.note-C { background: #ff4444; } .note-Cs { background: #ff8844; } .note-D { background: #ffcc44; }
+.note-Ds { background: #ccff44; } .note-E { background: #44ff44; } .note-F { background: #44ffcc; }
+.note-Fs { background: #44ccff; } .note-G { background: #4488ff; } .note-Gs { background: #8844ff; }
+.note-A { background: #cc44ff; } .note-As { background: #ff44cc; } .note-B { background: #ff4488; }
+.note-sustain { background: repeating-linear-gradient(45deg, #ffffff, #ffffff 5px, #cccccc 5px, #cccccc 10px); width: 70px; margin-left: 15px; border: 2px solid #888; }
+.note-stop { background: #ff0000; color: #fff; width: 70px; margin-left: 5px; border: 2px solid #aa0000; }
+.channel-selector { display: none; text-align: center; margin: 15px auto; padding: 10px; background: #2a2a2a; border: 2px solid #ff0000; max-width: 600px; }
+.channel-selector.visible { display: block; }
+.channel-selector-title { color: #ff0000; font-weight: bold; margin-bottom: 10px; font-size: 14px; }
+.channel-btn { background: #333; color: #fff; border: 2px solid #555; padding: 10px 20px; margin: 0 5px; cursor: pointer; font-family: monospace; font-weight: bold; font-size: 14px; }
+.channel-btn:hover { background: #444; }
+.channel-btn.active { border-color: #00ff00; background: #004400; color: #00ff00; }
+.channel-btn.ch-A.active { border-color: #66ff66; background: #003300; color: #66ff66; }
+.channel-btn.ch-B.active { border-color: #6666ff; background: #000033; color: #6666ff; }
+.channel-btn.ch-C.active { border-color: #ff66ff; background: #330033; color: #ff66ff; }
+.piano-container { text-align: center; margin: 30px 0; }
+.piano { display: inline-flex; position: relative; height: 120px; border: 2px solid #444; }
+.piano.hidden { display: none; }
+.white-key { width: 40px; height: 100%; background: #fff; border: 1px solid #000; cursor: pointer; position: relative; z-index: 1; }
+.white-key:hover { background: #ddd; } .white-key.pressed { background: #ffaa00; }
+.black-key { width: 26px; height: 65%; background: #000; position: absolute; top: 0; cursor: pointer; z-index: 3; border: 1px solid #333; color: #fff; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 5px; font-size: 10px; font-weight: bold; }
+.black-key:hover { background: #222; } .black-key.pressed { background: #ffaa00; color: #000; }
+.empty-key { width: 100%; height: 40px; background: #666; border: 2px solid #444; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: bold; font-size: 16px; margin-top: 10px; }
+.empty-key:hover { background: #888; } .empty-key.pressed { background: #ffaa00; color: #000; }
+.playback-slider { position: absolute; top: 0; width: 40px; height: 100%; background: rgba(255, 102, 255, 0.3); border-left: 2px solid #ff66ff; border-right: 2px solid #ff66ff; pointer-events: none; z-index: 100; box-shadow: 0 0 10px #ff66ff; display: none; left: 160px; }
+.modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.8); }
+.modal-content { background: #1a1a1a; margin: 5% auto; padding: 20px; border: 2px solid #ff66ff; width: 90%; max-width: 1200px; max-height: 85vh; overflow-y: auto; }
+.modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+.modal-header h3 { color: #ff66ff; margin: 0; }
+.close-btn { color: #aaa; font-size: 28px; font-weight: bold; cursor: pointer; } .close-btn:hover { color: #fff; }
+.items-table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+.items-table th, .items-table td { border: 1px solid #444; padding: 8px; text-align: center; }
+.items-table th { background: #2a2a2a; color: #ffaa00; }
+.items-table td { background: #222; cursor: pointer; } .items-table td:hover { background: #333; }
+.items-table tr.selected td { background: #555; border: 2px solid #ffaa00; }
+.items-controls { text-align: center; margin: 10px 0; } .items-controls button { margin: 0 5px; }
+.hint { color: #888; font-size: 12px; text-align: center; margin: 5px 0; font-style: italic; }
+.mixer-channel { background: #2a2a2a; padding: 15px; margin: 10px 0; border: 1px solid #444; }
+.mixer-row { display: flex; align-items: center; margin: 10px 0; gap: 10px; }
+.mixer-row label { width: 120px; color: #ffaa00; font-weight: bold; }
+.mixer-row input[type="range"] { flex: 1; } .mixer-row input[type="text"] { flex: 1; } .mixer-row .value { width: 80px; text-align: right; color: #00ff00; }
+.tone-selector { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; padding: 10px; background: #1a1a1a; border: 1px solid #444; }
+.tone-btn { width: 40px; height: 40px; border: 1px solid #444; cursor: pointer; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 11px; color: #000; }
+.tone-btn:hover { border: 2px solid #ffaa00; } .tone-btn.selected { border: 3px solid #ffaa00; }
+.piano-buttons { display: flex; justify-content: space-between; align-items: center; margin: 20px auto; max-width: 1000px; gap: 10px; flex-wrap: wrap; }
+.piano-btn { background: #333; border: 2px solid #00ff00; padding: 12px 24px; cursor: pointer; font-family: monospace; font-weight: bold; font-size: 14px; flex: 1; min-width: 150px; }
+.piano-btn:hover { background: #00ff00; color: #1a1a1a; }
+.piano-btn.export { border-color: #00aaff; color: #00aaff; }
+.piano-btn.export:hover { background: #00aaff; color: #1a1a1a; }
+.piano-btn.import { border-color: #ffaa00; color: #ffaa00; }
+.piano-btn.import:hover { background: #ffaa00; color: #1a1a1a; }
+</style>
+</head>
+<body>
+<h1>🎵 Skladatel - PSG Studio (Finální)</h1>
+<div class="controls">
+<input type="text" id="songName" placeholder="Název skladby" value="level1_music">
+<button id="recordBtn">⏺ Record</button>
+<button id="playBtn">▶ Play</button>
+<button id="stopBtn">⏹ Stop</button>
+<button id="undoBtn">↶ Undo</button>
+<button id="redoBtn">↷ Redo</button>
+<button id="clearBtn">🗑 Vymazat</button>
+<button id="presetsBtn">🎛 Presety</button>
+<button id="togglePiano">🎹 Pianko</button>
+<button id="loopBtn" class="active-toggle">🔁 Loop</button>
+<div class="control-group">
+<label>Kroky:</label>
+<input type="number" id="stepsInput" value="16" min="1" max="256">
+<button id="applySteps">OK</button>
+</div>
+<div class="control-group">
+<label>BPM:</label>
+<input type="range" id="bpmSlider" min="0" max="240" value="120">
+<span id="bpmValue">120</span>
+</div>
+<div class="control-group">
+<label>Vol:</label>
+<input type="range" id="masterVolSlider" min="0" max="15" value="15">
+<span id="masterVolValue">15</span>
+</div>
+</div>
+<div class="channel-selector" id="channelSelector">
+<div class="channel-selector-title">🎤 Nahrávat na kanál:</div>
+<button class="channel-btn ch-A active" data-channel="A">Kanál A</button>
+<button class="channel-btn ch-B" data-channel="B">Kanál B</button>
+<button class="channel-btn ch-C" data-channel="C">Kanál C</button>
+</div>
+<div class="grid-wrapper" id="gridWrapper">
+<div class="playback-slider" id="playbackSlider"></div>
+<div class="grid" id="grid"></div>
+</div>
+<div class="notes-row">
+<div class="note note-C" data-note="C">C</div>
+<div class="note note-Cs" data-note="Cs">C#</div>
+<div class="note note-D" data-note="D">D</div>
+<div class="note note-Ds" data-note="Ds">D#</div>
+<div class="note note-E" data-note="E">E</div>
+<div class="note note-F" data-note="F">F</div>
+<div class="note note-Fs" data-note="Fs">F#</div>
+<div class="note note-G" data-note="G">G</div>
+<div class="note note-Gs" data-note="Gs">G#</div>
+<div class="note note-A" data-note="A">A</div>
+<div class="note note-As" data-note="As">A#</div>
+<div class="note note-B" data-note="B">B</div>
+<div class="note note-sustain" data-note="SUSTAIN">▬▬</div>
+<div class="note note-stop" data-note="STOP">⏹</div>
+</div>
+<div class="piano-container">
+<div class="piano" id="piano">
+<div class="white-key" data-note="C4"></div><div class="white-key" data-note="D4"></div><div class="white-key" data-note="E4"></div>
+<div class="white-key" data-note="F4"></div><div class="white-key" data-note="G4"></div><div class="white-key" data-note="A4"></div><div class="white-key" data-note="B4"></div>
+<div class="white-key" data-note="C5"></div><div class="white-key" data-note="D5"></div><div class="white-key" data-note="E5"></div>
+<div class="white-key" data-note="F5"></div><div class="white-key" data-note="G5"></div><div class="white-key" data-note="A5"></div><div class="white-key" data-note="B5"></div>
+<div class="white-key" data-note="C6"></div><div class="white-key" data-note="D6"></div><div class="white-key" data-note="E6"></div>
+<div class="white-key" data-note="F6"></div><div class="white-key" data-note="G6"></div><div class="white-key" data-note="A6"></div><div class="white-key" data-note="B6"></div>
+<div class="black-key" data-note="C#4" style="left: 27px;">C#4</div><div class="black-key" data-note="D#4" style="left: 67px;">D#4</div>
+<div class="black-key" data-note="F#4" style="left: 147px;">F#4</div><div class="black-key" data-note="G#4" style="left: 187px;">G#4</div><div class="black-key" data-note="A#4" style="left: 227px;">A#4</div>
+<div class="black-key" data-note="C#5" style="left: 307px;">C#5</div><div class="black-key" data-note="D#5" style="left: 347px;">D#5</div>
+<div class="black-key" data-note="F#5" style="left: 427px;">F#5</div><div class="black-key" data-note="G#5" style="left: 467px;">G#5</div><div class="black-key" data-note="A#5" style="left: 507px;">A#5</div>
+<div class="black-key" data-note="C#6" style="left: 587px;">C#6</div><div class="black-key" data-note="D#6" style="left: 627px;">D#6</div>
+<div class="black-key" data-note="F#6" style="left: 707px;">F#6</div><div class="black-key" data-note="G#6" style="left: 747px;">G#6</div><div class="black-key" data-note="A#6" style="left: 787px;">A#6</div>
+</div>
+<div class="empty-key" id="emptyKey">⏭ Prázdná buňka (posun)</div>
+</div>
+<div class="piano-buttons">
+<button class="piano-btn export" id="exportHBtn">💾 Export .h</button>
+<button class="piano-btn export" id="exportPlayerBtn">💾 Export player.h</button>
+<button class="piano-btn export" id="exportMainBtn">💾 Export main.c</button>
+<button class="piano-btn export" id="exportConverterBtn">💾 Export převodník</button>
+<button class="piano-btn export" id="exportSongBtn">💾 Export JSON</button>
+<button class="piano-btn import" id="importSongBtn">📂 Import skladby</button>
+<input type="file" id="importSongFile" accept=".json" style="display:none;">
+</div>
+<div id="presetsModal" class="modal">
+<div class="modal-content">
+<div class="modal-header"><h3>🎛 Tabulka presetů (100)</h3><span class="close-btn" id="closePresetsModal">&times;</span></div>
+<div class="hint">💡 Vyber preset klikem → Alt+klik na buňku v kanálu C = vložit (bez přehrání)</div>
+<div class="items-controls">
+<button id="addPresetBtn">➕ Přidat preset</button>
+<button id="editPresetBtn">✏ Upravit vybraný</button>
+<button id="deletePresetBtn">🗑 Smazat vybraný</button>
+<button id="playPresetBtn">▶ Přehrát vybraný</button>
+<button id="exportPresetsBtn">💾 Export presetů</button>
+<button id="importPresetsBtn">📂 Import presetů</button>
+<input type="file" id="importPresetsFile" accept=".json" style="display:none;">
+</div>
+<table class="items-table">
+<thead><tr><th>#</th><th>Název</th><th>Shape</th><th>Env Freq</th><th>Hlasitost</th><th>Tón</th><th>Popis</th></tr></thead>
+<tbody id="presetsTableBody"></tbody>
+</table>
+</div>
+</div>
+<div id="presetEditorModal" class="modal">
+<div class="modal-content" style="max-width: 700px;">
+<div class="modal-header"><h3>✏ Úprava presetu</h3><span class="close-btn" id="closePresetEditor">&times;</span></div>
+<div class="mixer-channel">
+<div class="mixer-row"><label>Název:</label><input type="text" id="editName" value=""></div>
+<div class="mixer-row"><label>Shape:</label><input type="range" id="editShape" min="0" max="15" value="8"><span class="value" id="editShapeValue">8</span></div>
+<div class="mixer-row"><label>Env Freq:</label><input type="range" id="editEnvFreq" min="0" max="65535" step="256" value="32768"><span class="value" id="editEnvFreqValue">0x8000</span></div>
+<div class="mixer-row"><label>Hlasitost:</label><input type="range" id="editVolume" min="0" max="15" value="15"><span class="value" id="editVolumeValue">15</span></div>
+<div class="mixer-row"><label>Tón:</label><span id="editToneDisplay" style="color: #00ff00; font-weight: bold;">A4</span></div>
+<div class="tone-selector" id="toneSelector"></div>
+<div class="mixer-row"><label>Popis:</label><input type="text" id="editDesc" value=""></div>
+<div class="mixer-row" style="justify-content: center; margin-top: 20px;">
+<button id="previewPresetBtn">🔊 Živý poslech</button>
+<button id="savePresetBtn">💾 Uložit změny</button>
+<button id="cancelPresetBtn">✖ Zrušit</button>
+</div>
+</div>
+</div>
+</div>
+<script>
+// ============================================================================
+// MODUL: PŘEVODNÍK (samostatná sekce - snadno opravitelná)
+// ============================================================================
+const NOTE_PERIODS = {
+'C4': 426, 'C#4': 402, 'Cs4': 402, 'D4': 379, 'D#4': 358, 'Ds4': 358, 'E4': 338, 'F4': 319,
+'F#4': 301, 'Fs4': 301, 'G4': 284, 'G#4': 268, 'Gs4': 268, 'A4': 253, 'A#4': 239, 'As4': 239, 'B4': 226,
+'C5': 213, 'C#5': 201, 'Cs5': 201, 'D5': 189, 'D#5': 179, 'Ds5': 179, 'E5': 169, 'F5': 159,
+'F#5': 150, 'Fs5': 150, 'G5': 142, 'G#5': 134, 'Gs5': 134, 'A5': 126, 'A#5': 119, 'As5': 119, 'B5': 113,
+'C6': 106, 'C#6': 100, 'Cs6': 100, 'D6': 95, 'D#6': 89, 'Ds6': 89, 'E6': 84, 'F6': 80,
+'F#6': 75, 'Fs6': 75, 'G6': 71, 'G#6': 67, 'Gs6': 67, 'A6': 63, 'A#6': 59, 'As6': 59, 'B6': 56
+};
+
+function getPeriodFromNote(noteName) {
+if (!noteName) return 0;
+if (NOTE_PERIODS[noteName]) return NOTE_PERIODS[noteName];
+if (NOTE_PERIODS[noteName + '4']) return NOTE_PERIODS[noteName + '4'];
+return 0;
+}
+
+function convertToH(json) {
+const steps = json.steps || 14;
+const grid = json.grid || {};
+const presets = json.presets || [];
+const name = json.name ? json.name.replace(/[^a-zA-Z0-9_]/g, "") : "song";
+const bpm = json.bpm || 120;
+const speed = Math.round(3000 / bpm);
+
+let radky = [];
+
+let posledniNotaA = "E4", posledniPitchA = 0;
+let posledniNotaB = "C4", posledniPitchB = 0;
+
+let envActive = false;
+let lastEnvFreq = 0;
+let lastEnvShape = 0;
+
+for (let s = 0; s < steps; s++) {
+let f = 0, bA = [], bB = [], bC = [], bNoise = [], bEnv = [];
+let poslatEnv = false;
+
+let a = (grid.A || []).find(i => i.col === s);
+let b = (grid.B || []).find(i => i.col === s);
+
+if (a && a.note && a.note !== "STOP") {
+f |= 0x01;
+let pA = a.pitch || 0, nA = a.note;
+if (nA === "SUSTAIN") { nA = posledniNotaA; pA = posledniPitchA; }
+else { posledniNotaA = nA; posledniPitchA = pA; }
+let per = getPeriodFromNote(nA) + pA;
+if (per < 1) per = 1;
+bA.push(per & 0xFF, (per >> 8) & 0x0F, a.volume ?? 15);
+} else { bA.push(0x00, 0x00, 0x00); }
+
+if (b && b.note && b.note !== "STOP") {
+f |= 0x02;
+let pB = b.pitch || 0, nB = b.note;
+if (nB === "SUSTAIN") { nB = posledniNotaB; pB = posledniPitchB; }
+else { posledniNotaB = nB; posledniPitchB = pB; }
+let per = getPeriodFromNote(nB) + pB;
+if (per < 1) per = 1;
+bB.push(per & 0xFF, (per >> 8) & 0x0F, b.volume ?? 15);
+} else { bB.push(0x00, 0x00, 0x00); }
+
+const cv = (grid.C || []).find(i => i.col === s);
+if (cv) {
+if (cv.preset !== undefined && cv.preset !== null) {
+f |= 0x04 | 0x10;
+poslatEnv = true;
+const pr = presets[cv.preset];
+if (pr) {
+lastEnvFreq = pr.envFreq || 32768;
+lastEnvShape = pr.shape || 8;
+envActive = true;
+let tC = pr.tone || "A4";
+let per = getPeriodFromNote(tC);
+if (per < 1) per = 1;
+bC.push(per & 0xFF, (per >> 8) & 0x0F, cv.volume ?? 15);
+} else { bC.push(0x00, 0x00, 0x00); }
+} else if (cv.note === "STOP") {
+f |= 0x40;
+bC.push(0x00, 0x00, 0x00);
+envActive = false;
+} else if (cv.note === "SUSTAIN" || !cv.note) {
+if (envActive) {
+f |= 0x04;
+bC.push(0x00, 0x00, cv.volume ?? 15);
+} else { bC.push(0x00, 0x00, 0x00); }
+} else {
+f |= 0x04;
+let per = getPeriodFromNote(cv.note);
+if (per < 1) per = 1;
+bC.push(per & 0xFF, (per >> 8) & 0x0F, cv.volume ?? 15);
+envActive = false;
+}
+} else { bC.push(0x00, 0x00, 0x00); }
+
+const ns = (grid.noise || []).find(i => i.col === s);
+if (ns && ns.note === "noise") {
+f |= 0x08;
+bNoise.push(ns.noiseFreq || 16, ns.volume ?? 15);
+} else { bNoise.push(0x00, 0x00); }
+
+if (poslatEnv) {
+bEnv.push(lastEnvFreq & 0xFF, (lastEnvFreq >> 8) & 0xFF, lastEnvShape & 0x0F);
+} else { bEnv.push(0x00, 0x00, 0x00); }
+
+if (s === steps - 1) { f |= 0x20; }
+
+let vsehnyBajty = [f, ...bA, ...bB, ...bC, ...bNoise, ...bEnv];
+radky.push("    " + vsehnyBajty.map(x => "0x" + (x & 0xFF).toString(16).toUpperCase().padStart(2, '0')).join(", ") + ",");
+}
+
+const upperName = name.toUpperCase();
+return `// ${name}.h - Hudební data pro MSX PSG
+#ifndef _${upperName}_H
+#define _${upperName}_H
+#define ${upperName}_STEPS ${steps}
+#define ${upperName}_SPEED ${speed}
+const unsigned char ${name}_data[] = {
+${radky.join("\n")}
+};
+#endif`;
+}
+
+function getConverterHTML() {
+return `<!DOCTYPE html>
+<html lang="cs"><head><meta charset="UTF-8"><title>MSX PSG Převodník</title>
+<style>body{font-family:sans-serif;background:#1e1e24;color:#e0e0e0;padding:20px;max-width:900px;margin:0 auto}.box{background:#2a2a32;padding:25px;border-radius:8px;text-align:center}h1{color:#5cda95}.btn{border:2px solid #5cda95;color:#5cda95;background:transparent;padding:10px 20px;border-radius:5px;font-weight:bold;cursor:pointer}input[type=file]{position:absolute;opacity:0;cursor:pointer;width:140px;height:40px;margin-left:-70px}pre{text-align:left;background:#111116;padding:15px;border-radius:5px;overflow-x:auto;max-height:400px;font-size:11px}</style></head>
+<body><div class="box"><h1>MSX PSG Převodník</h1><p>Převádí JSON ze skladatele na .h soubor pro MSX</p>
+<div style="position:relative;"><button class="btn">Vybrat JSON</button><input type="file" id="jsonFile" accept=".json"></div>
+<div id="out" style="display:none;margin-top:20px;"><pre id="preview"></pre></div></div>
+<script>const NOTE_PERIODS=${JSON.stringify(NOTE_PERIODS)};function getPeriodFromNote(n){if(!n)return 0;if(NOTE_PERIODS[n])return NOTE_PERIODS[n];if(NOTE_PERIODS[n+'4'])return NOTE_PERIODS[n+'4'];return 0}function convertToH(json){const steps=json.steps||14;const grid=json.grid||{};const presets=json.presets||[];const name=json.name?json.name.replace(/[^a-zA-Z0-9_]/g,""):"song";const bpm=json.bpm||120;const speed=Math.round(3000/bpm);let radky=[];let posledniNotaA="E4",posledniPitchA=0,posledniNotaB="C4",posledniPitchB=0,envActive=false,lastEnvFreq=0,lastEnvShape=0;for(let s=0;s<steps;s++){let f=0,bA=[],bB=[],bC=[],bNoise=[],bEnv=[],poslatEnv=false;let a=(grid.A||[]).find(i=>i.col===s),b=(grid.B||[]).find(i=>i.col===s);if(a&&a.note&&a.note!=="STOP"){f|=0x01;let pA=a.pitch||0,nA=a.note;if(nA==="SUSTAIN"){nA=posledniNotaA;pA=posledniPitchA}else{posledniNotaA=nA;posledniPitchA=pA}let per=getPeriodFromNote(nA)+pA;if(per<1)per=1;bA.push(per&0xFF,(per>>8)&0x0F,a.volume??15)}else{bA.push(0,0,0)}if(b&&b.note&&b.note!=="STOP"){f|=0x02;let pB=b.pitch||0,nB=b.note;if(nB==="SUSTAIN"){nB=posledniNotaB;pB=posledniPitchB}else{posledniNotaB=nB;posledniPitchB=pB}let per=getPeriodFromNote(nB)+pB;if(per<1)per=1;bB.push(per&0xFF,(per>>8)&0x0F,b.volume??15)}else{bB.push(0,0,0)}const cv=(grid.C||[]).find(i=>i.col===s);if(cv){if(cv.preset!==undefined&&cv.preset!==null){f|=0x04|0x10;poslatEnv=true;const pr=presets[cv.preset];if(pr){lastEnvFreq=pr.envFreq||32768;lastEnvShape=pr.shape||8;envActive=true;let tC=pr.tone||"A4";let per=getPeriodFromNote(tC);if(per<1)per=1;bC.push(per&0xFF,(per>>8)&0x0F,cv.volume??15)}else{bC.push(0,0,0)}}else if(cv.note==="STOP"){f|=0x40;bC.push(0,0,0);envActive=false}else if(cv.note==="SUSTAIN"||!cv.note){if(envActive){f|=0x04;bC.push(0,0,cv.volume??15)}else{bC.push(0,0,0)}}else{f|=0x04;let per=getPeriodFromNote(cv.note);if(per<1)per=1;bC.push(per&0xFF,(per>>8)&0x0F,cv.volume??15);envActive=false}}else{bC.push(0,0,0)}const ns=(grid.noise||[]).find(i=>i.col===s);if(ns&&ns.note==="noise"){f|=0x08;bNoise.push(ns.noiseFreq||16,ns.volume??15)}else{bNoise.push(0,0)}if(poslatEnv){bEnv.push(lastEnvFreq&0xFF,(lastEnvFreq>>8)&0xFF,lastEnvShape&0x0F)}else{bEnv.push(0,0,0)}if(s===steps-1){f|=0x20}let vsehnyBajty=[f,...bA,...bB,...bC,...bNoise,...bEnv];radky.push("    "+vsehnyBajty.map(x=>"0x"+(x&0xFF).toString(16).toUpperCase().padStart(2,'0')).join(", ")+",")}const upperName=name.toUpperCase();return\`// \${name}.h\\n#ifndef _\${upperName}_H\\n#define _\${upperName}_H\\n#define \${upperName}_STEPS \${steps}\\n#define \${upperName}_SPEED \${speed}\\nconst unsigned char \${name}_data[]={\\n\${radky.join("\\n")}\\n};\\n#endif\`}document.getElementById('jsonFile').addEventListener('change',function(e){const file=e.target.files[0];if(!file)return;const r=new FileReader();r.onload=function(evt){try{const data=JSON.parse(evt.target.result);const txt=convertToH(data);document.getElementById('preview').innerText=txt;document.getElementById('out').style.display="block";const name=data.name?data.name.replace(/[^a-zA-Z0-9_]/g,""):"song";const b=new Blob([txt],{type:'text/plain'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=name+".h";document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(u)}catch(err){alert("Chyba: "+err.message)}};r.readAsText(file)});<\/script></body></html>`;
+}
+
+function getPlayerH() {
+return `// player.h - PSG Song Player for MSX (A=Tone, B=Tone+Noise, C=Preset+Tone)
+#ifndef _PLAYER_H
+#define _PLAYER_H
+
+void init_song_player() {
+    PSG_EnableTone(0, 1); PSG_EnableTone(1, 1); PSG_EnableTone(2, 1);
+    PSG_EnableEnvelope(0, 0); PSG_EnableEnvelope(1, 0); PSG_EnableEnvelope(2, 0);
+    PSG_EnableNoise(0, 0); PSG_EnableNoise(1, 0); PSG_EnableNoise(2, 0);
+}
+
+void play_song_step(const unsigned char* data, unsigned char max_st, unsigned char step) {
+    if(step >= max_st) {
+        PSG_SetVolume(0, 0); PSG_SetVolume(1, 0); PSG_SetVolume(2, 0);
+        return;
+    }
+    const unsigned char* p = data + ((unsigned int)step * 15);
+    unsigned char f = *p++;
+    unsigned int t;
+
+    PSG_SetVolume(0, 0); PSG_SetVolume(1, 0);
+    PSG_EnableNoise(1, 0); PSG_EnableTone(1, 1);
+
+    if(f & 0x01) { t = p[0] | (p[1] << 8); PSG_SetTone(0, t); PSG_SetVolume(0, p[2]); }
+    p += 3;
+
+    if(f & 0x02) { t = p[0] | (p[1] << 8); PSG_SetTone(1, t); PSG_SetVolume(1, p[2]); }
+    p += 3;
+
+    if(f & 0x40) { PSG_EnableEnvelope(2, 0); PSG_SetVolume(2, 0); }
+
+    if(f & 0x04) { t = p[0] | (p[1] << 8); PSG_SetTone(2, t); PSG_SetVolume(2, p[2]); }
+    p += 3;
+
+    if(f & 0x08) {
+        PSG_SetNoise(p[0]);
+        PSG_EnableTone(1, 0);
+        PSG_EnableNoise(1, 1);
+        PSG_SetVolume(1, p[1]);
+    } else if (!(f & 0x02)) {
+        PSG_SetVolume(1, 0);
+    }
+    p += 2;
+
+    if(f & 0x10) {
+        t = p[0] | (p[1] << 8);
+        PSG_SetEnvelope(t);
+        PSG_SetShape(p[2]);
+        PSG_EnableEnvelope(2, 1);
+    }
+}
+#endif`;
+}
+
+function getMainC(songName) {
+const upperName = songName.toUpperCase();
+return `#include "msxgl.h"
+#include "psg.h"
+#include "player.h"
+#include "${songName}.h"
+
+void main() {
+    unsigned char step = 0, i;
+    init_song_player();
+    
+    while(1) {
+        play_song_step(${songName}_data, ${upperName}_STEPS, step);
+        if(++step >= ${upperName}_STEPS) step = 0;
+        
+        for(i = 0; i < ${upperName}_SPEED; i++) {
+            Halt();
+            PSG_Apply();
+        }
+    }
+}`;
+}
+
+function stahniSoubor(content, filename) {
+const blob = new Blob([content], { type: 'text/plain' });
+const url = URL.createObjectURL(blob);
+const a = document.createElement('a');
+a.href = url; a.download = filename; document.body.appendChild(a);
+a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+}
+
+// ============================================================================
+// HLAVNÍ KÓD SKLADATELE
+// ============================================================================
+const AY_CPU_CLOCK = 1789772;
+const AY_VOLUME_TABLE = [0.0000,0.0090,0.0128,0.0170,0.0214,0.0269,0.0338,0.0425,0.0535,0.0673,0.0847,0.1066,0.1341,0.1687,0.2123,0.2671];
+const AY_SHAPE_MAP = [0,0,0,0, 1,1,1,1, 2,0, 3,4, 5,6,7,1];
+const AY_ONE_SHOT = [true, true, false, false, true, true, false, false, false, false, false, false, false, false, false, false];
+
+const AY_ENVELOPE_SHAPES = {
+0:[15,14,13,12,11,10,9,8,7,6,5,4,3,2,1,0],
+1:[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15],
+2:[15,0,15,0,15,0,15,0,15,0,15,0,15,0,15,0],
+3:[15,14,13,12,11,10,9,8,7,6,5,4,3,2,1,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15],
+4:[15,14,13,12,11,10,9,8,7,6,5,4,3,2,1,0],
+5:[0,15,14,13,12,11,10,9,8,7,6,5,4,3,2,1,0,15,14,13,12,11,10,9,8,7,6,5,4,3,2,1],
+6:[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15],
+7:[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,14,13,12,11,10,9,8,7,6,5,4,3,2,1,0],
+8:[15,14,13,12,11,10,9,8,7,6,5,4,3,2,1,0],
+9:[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15],
+10:[15,14,13,12,11,10,9,8,7,6,5,4,3,2,1,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15],
+11:[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,14,13,12,11,10,9,8,7,6,5,4,3,2,1],
+12:[15,14,13,12,11,10,9,8,7,6,5,4,3,2,1,0],
+13:[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15],
+14:[15,14,13,12,11,10,9,8,7,6,5,4,3,2,1,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15],
+15:[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,14,13,12,11,10,9,8,7,6,5,4,3,2,1]
+};
+
+let audioCtx = null;
+let mixInterval = null;
+let mixOsc = null;
+let mixGain = null;
+let isMixPlaying = false;
+
+function ensureAudioCtx() {
+if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+if (audioCtx.state === 'suspended') audioCtx.resume();
+return audioCtx;
+}
+
+function ayToneFreq(p) { if (p <= 0) return 0; return AY_CPU_CLOCK / (16 * p); }
+function ayEnvClock(p) { if (p <= 0) return 0; return AY_CPU_CLOCK / (8 * p); }
+
+function generateLFSRNoise(noisePeriod, duration) {
+const sr = audioCtx.sampleRate;
+const samples = Math.max(1, Math.floor(sr * duration));
+const buffer = audioCtx.createBuffer(1, samples, sr);
+const data = buffer.getChannelData(0);
+let reg = 1;
+const clock = AY_CPU_CLOCK / (16 * Math.max(1, noisePeriod));
+const spt = Math.max(1, Math.floor(sr / clock));
+let tick = 0, bit = 1;
+for (let i = 0; i < samples; i++) {
+if (tick++ >= spt) {
+tick = 0;
+const fb = (reg & 1) ^ ((reg >> 3) & 1);
+reg = (reg >> 1) | (fb << 16);
+bit = (reg & 1) ? 1 : -1;
+}
+data[i] = bit * 0.5;
+}
+return buffer;
+}
+
+function playCellTone(period, vol, duration, pitch, noDecay) {
+ensureAudioCtx();
+if (vol <= 0 || vol > 15) return;
+pitch = pitch || 0;
+noDecay = noDecay || false;
+const now = audioCtx.currentTime;
+const osc = audioCtx.createOscillator();
+const gain = audioCtx.createGain();
+osc.type = 'square';
+osc.frequency.setValueAtTime(ayToneFreq(Math.max(1, period + pitch)), now);
+const v = AY_VOLUME_TABLE[vol] * 0.35;
+gain.gain.setValueAtTime(0, now);
+gain.gain.linearRampToValueAtTime(v, now + 0.001);
+if (noDecay) { gain.gain.setValueAtTime(v, now + duration); }
+else { gain.gain.setValueAtTime(v, now + duration - 0.001); gain.gain.linearRampToValueAtTime(0, now + duration); }
+osc.connect(gain); gain.connect(audioCtx.destination);
+osc.start(now); osc.stop(now + duration + 0.01);
+}
+
+function playCellNoise(noiseFreq, vol, duration) {
+ensureAudioCtx();
+if (vol <= 0 || vol > 15) return;
+const now = audioCtx.currentTime;
+const src = audioCtx.createBufferSource();
+const gain = audioCtx.createGain();
+src.buffer = generateLFSRNoise(Math.max(1, noiseFreq), duration);
+const v = AY_VOLUME_TABLE[vol] * 0.30;
+gain.gain.setValueAtTime(0, now);
+gain.gain.linearRampToValueAtTime(v, now + 0.001);
+gain.gain.setValueAtTime(v, now + duration - 0.001);
+gain.gain.linearRampToValueAtTime(0, now + duration);
+src.connect(gain); gain.connect(audioCtx.destination);
+src.start(now); src.stop(now + duration + 0.01);
+}
+
+function startMix(preset) {
+stopMix();
+ensureAudioCtx();
+const now = audioCtx.currentTime;
+const period = NOTE_PERIODS[preset.tone] || 253;
+const osc = audioCtx.createOscillator();
+const gain = audioCtx.createGain();
+osc.type = 'square';
+osc.frequency.setValueAtTime(ayToneFreq(period), now);
+const shapeIdx = preset.shape & 0x0F;
+const shape = AY_ENVELOPE_SHAPES[shapeIdx];
+const isOneShot = AY_ONE_SHOT[shapeIdx];
+const envClock = ayEnvClock(preset.envFreq);
+const stepTime = 1.0 / envClock;
+const maxVol = (preset.volume / 15) * 0.35;
+gain.gain.setValueAtTime(0, now);
+let t = now, si = 0;
+const totalDuration = stepTime * shape.length;
+while (si < shape.length) { gain.gain.setValueAtTime(AY_VOLUME_TABLE[shape[si]] * maxVol, t); t += stepTime; si++; }
+osc.connect(gain); gain.connect(audioCtx.destination); osc.start(now);
+mixOsc = osc; mixGain = gain;
+if (isOneShot) {
+gain.gain.setValueAtTime(0, t);
+setTimeout(function() { stopMix(); }, totalDuration * 1000 + 100);
+} else {
+let ct = t, currentSi = 0;
+mixInterval = setInterval(function() {
+if (!audioCtx) return;
+const t = audioCtx.currentTime;
+while (ct < t + 2.0) { gain.gain.setValueAtTime(AY_VOLUME_TABLE[shape[currentSi % shape.length]] * maxVol, ct); ct += stepTime; currentSi++; }
+}, 500);
+}
+isMixPlaying = true;
+const btn = document.getElementById('playPresetBtn');
+if (btn) { btn.textContent = '⏹ Zastavit'; btn.classList.add('playing-on'); }
+}
+
+function stopMix() {
+const now = audioCtx ? audioCtx.currentTime : 0;
+if (mixOsc) { try { mixGain.gain.cancelScheduledValues(now); mixGain.gain.setValueAtTime(0, now); mixOsc.stop(now + 0.02); } catch(e) {} mixOsc = null; }
+mixGain = null;
+if (mixInterval) { clearInterval(mixInterval); mixInterval = null; }
+isMixPlaying = false;
+const btn = document.getElementById('playPresetBtn');
+if (btn) { btn.textContent = '▶ Přehrát vybraný'; btn.classList.remove('playing-on'); }
+}
+
+function startPresetMix(chan, preset) {
+stopPresetMix(chan);
+ensureAudioCtx();
+const now = audioCtx.currentTime;
+const period = NOTE_PERIODS[preset.tone] || 253;
+const osc = audioCtx.createOscillator();
+const gain = audioCtx.createGain();
+osc.type = 'square';
+osc.frequency.setValueAtTime(ayToneFreq(period), now);
+const shapeIdx = preset.shape & 0x0F;
+const shape = AY_ENVELOPE_SHAPES[shapeIdx];
+const isOneShot = AY_ONE_SHOT[shapeIdx];
+const envClock = ayEnvClock(preset.envFreq);
+const stepTime = 1.0 / envClock;
+const maxVol = (preset.volume / 15) * 0.35;
+gain.gain.setValueAtTime(0, now);
+let t = now, si = 0;
+const totalDuration = stepTime * shape.length;
+while (si < shape.length) { gain.gain.setValueAtTime(AY_VOLUME_TABLE[shape[si]] * maxVol, t); t += stepTime; si++; }
+osc.connect(gain); gain.connect(audioCtx.destination); osc.start(now);
+if (isOneShot) {
+gain.gain.setValueAtTime(0, t);
+setTimeout(function() { activePresetMixes[chan] = null; }, totalDuration * 1000 + 100);
+activePresetMixes[chan] = { osc: osc, gain: gain, interval: null };
+} else {
+let ct = t, currentSi = 0;
+const interval = setInterval(function() {
+if (!audioCtx) return;
+const t = audioCtx.currentTime;
+while (ct < t + 2.0) { gain.gain.setValueAtTime(AY_VOLUME_TABLE[shape[currentSi % shape.length]] * maxVol, ct); ct += stepTime; currentSi++; }
+}, 500);
+activePresetMixes[chan] = { osc: osc, gain: gain, interval: interval };
+}
+}
+
+function stopPresetMix(chan) {
+const mix = activePresetMixes[chan];
+if (!mix) return;
+const now = audioCtx ? audioCtx.currentTime : 0;
+try { mix.gain.gain.cancelScheduledValues(now); mix.gain.gain.setValueAtTime(0, now); mix.osc.stop(now + 0.02); } catch(e) {}
+if (mix.interval) clearInterval(mix.interval);
+activePresetMixes[chan] = null;
+}
+
+function stopAllPresetMixes() { ['A', 'B', 'C'].forEach(function(chan) { stopPresetMix(chan); }); }
+
+let selectedNote = null;
+let selectedPreset = null;
+let isRecording = false;
+let isPlaying = false;
+let playbackPosition = 0;
+let bpm = 120;
+let steps = 16;
+let currentRow = 'A';
+let playTimeout = null;
+let isLooping = true;
+let masterVolume = 15;
+let channelBusyUntil = { A: -1, B: -1, C: -1, noise: -1 };
+let activePresetMixes = { A: null, B: null, C: null };
+let presetsList = [
+{ name: 'Decay (0)', shape: 0, envFreq: 0x8000, volume: 15, tone: 'A4', desc: '\\_____ (one-shot)' },
+{ name: 'Attack (1)', shape: 1, envFreq: 0x8000, volume: 15, tone: 'A4', desc: '/|____ (one-shot)' },
+{ name: 'Sawtooth (2)', shape: 2, envFreq: 0x8000, volume: 15, tone: 'A4', desc: '\\/\/\/ (loop)' },
+{ name: 'Triangle (3)', shape: 3, envFreq: 0x8000, volume: 15, tone: 'A4', desc: '/\/\/\ (loop)' },
+{ name: 'Decay (4)', shape: 4, envFreq: 0x8000, volume: 15, tone: 'A4', desc: '\\_____ (one-shot)' },
+{ name: 'Attack (5)', shape: 5, envFreq: 0x8000, volume: 15, tone: 'A4', desc: '/|____ (one-shot)' },
+{ name: 'Sawtooth (6)', shape: 6, envFreq: 0x8000, volume: 15, tone: 'A4', desc: '\\/\/\/ (loop)' },
+{ name: 'Triangle (7)', shape: 7, envFreq: 0x8000, volume: 15, tone: 'A4', desc: '/\/\/\ (loop)' },
+{ name: 'Decay Loop (8)', shape: 8, envFreq: 0x8000, volume: 15, tone: 'A4', desc: '\|\|\| (loop)' },
+{ name: 'Attack Loop (9)', shape: 9, envFreq: 0x8000, volume: 15, tone: 'A4', desc: '/|/|/| (loop)' },
+{ name: 'Tri Down (10)', shape: 10, envFreq: 0x8000, volume: 15, tone: 'A4', desc: '\\/\/\/ (loop)' },
+{ name: 'Tri Up (11)', shape: 11, envFreq: 0x8000, volume: 15, tone: 'A4', desc: '/\/\/\ (loop)' },
+{ name: 'Decay Loop (12)', shape: 12, envFreq: 0x8000, volume: 15, tone: 'A4', desc: '\|\|\| (loop)' },
+{ name: 'Attack Loop (13)', shape: 13, envFreq: 0x8000, volume: 15, tone: 'A4', desc: '/|/|/| (loop)' },
+{ name: 'Triangle (14)', shape: 14, envFreq: 0x8000, volume: 15, tone: 'A4', desc: '\\/\/\/ (loop)' },
+{ name: 'Triangle (15)', shape: 15, envFreq: 0x8000, volume: 15, tone: 'A4', desc: '/\/\/\ (loop)' }
+];
+let selectedPresetIndex = -1;
+let editingPresetIndex = -1;
+const tonesList = ['C4', 'C#4', 'D4', 'D#4', 'E4', 'F4', 'F#4', 'G4', 'G#4', 'A4', 'A#4', 'B4',
+'C5', 'C#5', 'D5', 'D#5', 'E5', 'F5', 'F#5', 'G5', 'G#5', 'A5', 'A#5', 'B5',
+'C6', 'C#6', 'D6', 'D#6', 'E6', 'F6', 'F#6', 'G6', 'G#6', 'A6', 'A#6', 'B6'];
+let undoStack = [];
+let redoStack = [];
+const MAX_HISTORY = 50;
+
+function getGridState() {
+const state = {};
+document.querySelectorAll('.cell').forEach(c => {
+state[`${c.dataset.row}-${c.dataset.col}`] = {
+note: c.dataset.note, preset: c.dataset.preset, volume: c.dataset.volume,
+pitch: c.dataset.pitch || '0', noiseFreq: c.dataset.noiseFreq || '16',
+opacity: c.style.opacity, text: c.textContent, className: c.className
+};
+});
+return state;
+}
+
+function setGridState(state) {
+document.querySelectorAll('.cell').forEach(c => {
+const s = state[`${c.dataset.row}-${c.dataset.col}`];
+if (s) {
+c.dataset.note = s.note; c.dataset.preset = s.preset;
+c.dataset.volume = s.volume; c.dataset.pitch = s.pitch || '0';
+c.dataset.noiseFreq = s.noiseFreq || '16';
+c.style.opacity = s.opacity; c.textContent = s.text; c.className = s.className;
+} else {
+c.dataset.note = ''; c.dataset.preset = '';
+c.dataset.volume = '15'; c.dataset.pitch = '0'; c.dataset.noiseFreq = '16';
+c.style.opacity = '1'; c.textContent = ''; c.className = 'cell';
+}
+});
+}
+
+function saveState() {
+undoStack.push(JSON.stringify(getGridState()));
+if (undoStack.length > MAX_HISTORY) undoStack.shift();
+redoStack = [];
+}
+
+function undo() { if (undoStack.length === 0) return; redoStack.push(JSON.stringify(getGridState())); setGridState(JSON.parse(undoStack.pop())); }
+function redo() { if (redoStack.length === 0) return; undoStack.push(JSON.stringify(getGridState())); setGridState(JSON.parse(redoStack.pop())); }
+
+function initGrid() {
+const savedState = getGridState();
+const grid = document.getElementById('grid');
+grid.innerHTML = '';
+const rows = ['A', 'B', 'C', 'noise'];
+const labels = ['kanál A (tón)', 'kanál B (tón)', 'kanál C (tón/env)', 'noise (sum)'];
+rows.forEach((row, idx) => {
+const rowDiv = document.createElement('div');
+rowDiv.className = `row row-${row}`;
+const labelDiv = document.createElement('div');
+labelDiv.className = 'label';
+labelDiv.textContent = labels[idx];
+rowDiv.appendChild(labelDiv);
+for (let i = 0; i < steps; i++) {
+const cell = document.createElement('div');
+cell.className = 'cell';
+cell.dataset.row = row; cell.dataset.col = i; cell.dataset.volume = '15'; cell.dataset.pitch = '0'; cell.dataset.noiseFreq = '16';
+rowDiv.appendChild(cell);
+}
+grid.appendChild(rowDiv);
+});
+setGridState(savedState);
+attachCellEvents();
+updateSliderPosition();
+highlightColumn(playbackPosition);
+}
+
+function attachCellEvents() {
+document.querySelectorAll('.cell').forEach(function(cell) {
+cell.addEventListener('click', function(e) {
+if (e.altKey) {
+if (selectedPreset !== null && this.dataset.row === 'C') {
+saveState();
+this.textContent = `P${selectedPreset}`;
+this.className = 'cell preset';
+this.dataset.preset = String(selectedPreset);
+this.dataset.note = ''; this.dataset.volume = '15'; this.dataset.pitch = '0'; this.dataset.noiseFreq = '16'; this.style.opacity = '1';
+}
+return;
+}
+const row = this.dataset.row;
+saveState();
+if (selectedNote === 'SUSTAIN') {
+this.textContent = '▬'; this.className = 'cell sustain';
+this.dataset.note = 'SUSTAIN'; this.dataset.preset = ''; this.dataset.volume = '15'; this.dataset.pitch = '0'; this.dataset.noiseFreq = '16'; this.style.opacity = '1';
+return;
+}
+if (selectedNote === 'STOP') {
+if (row !== 'C') return;
+this.textContent = '⏹'; this.className = 'cell stop';
+this.dataset.note = 'STOP'; this.dataset.preset = ''; this.dataset.volume = '15'; this.dataset.pitch = '0'; this.dataset.noiseFreq = '16'; this.style.opacity = '1';
+return;
+}
+if ((row === 'A' || row === 'B' || row === 'C') && this.dataset.note && this.dataset.note !== 'SUSTAIN' && this.dataset.note !== 'STOP') {
+let vol = parseInt(this.dataset.volume); vol--; if (vol < 0) vol = 0;
+this.dataset.volume = vol; this.style.opacity = (vol / 15) * 0.9 + 0.1;
+let indicator = this.querySelector('.vol-indicator');
+if (!indicator) { indicator = document.createElement('span'); indicator.className = 'vol-indicator'; this.appendChild(indicator); }
+indicator.textContent = vol;
+if (vol === 0) { this.textContent = ''; this.className = 'cell'; this.dataset.note = ''; this.dataset.preset = ''; this.dataset.volume = '15'; this.dataset.pitch = '0'; this.dataset.noiseFreq = '16'; this.style.opacity = '1'; }
+return;
+}
+if (row === 'noise' && this.dataset.note === 'noise') {
+let vol = parseInt(this.dataset.volume); vol--; if (vol < 0) vol = 0;
+this.dataset.volume = vol; this.style.opacity = (vol / 15) * 0.9 + 0.1;
+let indicator = this.querySelector('.vol-indicator');
+if (!indicator) { indicator = document.createElement('span'); indicator.className = 'vol-indicator'; this.appendChild(indicator); }
+indicator.textContent = vol;
+if (vol === 0) { this.textContent = ''; this.className = 'cell'; this.dataset.note = ''; this.dataset.preset = ''; this.dataset.volume = '15'; this.dataset.pitch = '0'; this.dataset.noiseFreq = '16'; this.style.opacity = '1'; }
+return;
+}
+if (row === 'noise' && this.dataset.note !== 'noise') {
+this.textContent = 'N'; this.className = 'cell noise';
+this.dataset.note = 'noise'; this.dataset.preset = ''; this.dataset.volume = '15'; this.dataset.noiseFreq = '16'; this.style.opacity = '1';
+let nfEl = this.querySelector('.nf-text');
+if (!nfEl) { nfEl = document.createElement('span'); nfEl.className = 'nf-text'; nfEl.style.cssText = 'position:absolute;top:1px;left:2px;font-size:8px;color:#ffaa00;pointer-events:none;'; this.appendChild(nfEl); }
+nfEl.textContent = 'N16';
+playCellNoise(16, 15, 0.2);
+return;
+}
+if (selectedNote && (row === 'A' || row === 'B' || row === 'C')) {
+const baseNote = selectedNote.replace(/\d+/, '');
+this.textContent = selectedNote; this.className = 'cell note-' + baseNote;
+this.dataset.note = selectedNote; this.dataset.preset = ''; this.dataset.volume = '15'; this.dataset.pitch = '0'; this.dataset.noiseFreq = '16'; this.style.opacity = '1';
+const indicator = document.createElement('span');
+indicator.className = 'vol-indicator'; indicator.textContent = '15';
+this.appendChild(indicator);
+const period = getPeriodFromNote(selectedNote);
+if (period) playCellTone(period, 15, 0.2, 0, false);
+}
+});
+cell.addEventListener('wheel', function(e) {
+e.preventDefault();
+const row = this.dataset.row;
+if (row === 'noise') {
+if (this.dataset.note !== 'noise') return;
+let nf = parseInt(this.dataset.noiseFreq) || 16;
+nf += (e.deltaY < 0 ? 1 : -1);
+if (nf > 31) nf = 31; if (nf < 0) nf = 0;
+this.dataset.noiseFreq = nf;
+let nfEl = this.querySelector('.nf-text');
+if (!nfEl) { nfEl = document.createElement('span'); nfEl.className = 'nf-text'; nfEl.style.cssText = 'position:absolute;top:1px;left:2px;font-size:8px;color:#ffaa00;pointer-events:none;'; this.appendChild(nfEl); }
+nfEl.textContent = 'N' + nf;
+playCellNoise(nf, parseInt(this.dataset.volume) || 15, 0.2);
+return;
+}
+if (row !== 'A' && row !== 'B' && row !== 'C') return;
+if (!this.dataset.note || this.dataset.note === 'SUSTAIN' || this.dataset.note === 'STOP') return;
+let pitch = parseInt(this.dataset.pitch) || 0;
+pitch += (e.deltaY < 0 ? 10 : -10);
+if (pitch > 2000) pitch = 2000; if (pitch < -2000) pitch = -2000;
+this.dataset.pitch = pitch;
+let pitchEl = this.querySelector('.pitch-text');
+if (!pitchEl) { pitchEl = document.createElement('span'); pitchEl.className = 'pitch-text'; pitchEl.style.cssText = 'position:absolute;top:1px;left:2px;font-size:8px;color:#ff00ff;pointer-events:none;'; this.appendChild(pitchEl); }
+pitchEl.textContent = (pitch > 0 ? '+' : '') + pitch;
+const period = getPeriodFromNote(this.dataset.note);
+if (period) playCellTone(period, parseInt(this.dataset.volume) || 15, 0.2, pitch, false);
+}, { passive: false });
+cell.addEventListener('contextmenu', function(e) {
+e.preventDefault(); saveState();
+if (this.dataset.preset !== '' && this.dataset.preset !== undefined) {
+const chan = this.dataset.row;
+if (activePresetMixes[chan]) stopPresetMix(chan);
+}
+this.textContent = ''; this.className = 'cell';
+this.dataset.note = ''; this.dataset.preset = ''; this.dataset.volume = '15'; this.dataset.pitch = '0'; this.dataset.noiseFreq = '16'; this.style.opacity = '1';
+});
+});
+}
+
+function highlightColumn(col) {
+document.querySelectorAll('.cell').forEach(c => c.classList.remove('playing'));
+if (col >= 0 && col < steps) document.querySelectorAll(`.cell[data-col="${col}"]`).forEach(c => c.classList.add('playing'));
+}
+
+function updateSliderPosition() {
+const slider = document.getElementById('playbackSlider');
+const firstCell = document.querySelector('.cell[data-col="0"]');
+if (firstCell) {
+const gridRect = document.getElementById('grid').getBoundingClientRect();
+const cellRect = firstCell.getBoundingClientRect();
+slider.style.left = (cellRect.left - gridRect.left + playbackPosition * 40) + 'px';
+} else { slider.style.left = (160 + playbackPosition * 40) + 'px'; }
+slider.style.width = '40px';
+}
+
+function playCurrentStep() {
+ensureAudioCtx();
+const stepDur = 60 / bpm;
+const baseVol = (masterVolume / 15);
+
+['A', 'B', 'C'].forEach(function(chan) {
+const cell = document.querySelector(`.cell[data-row="${chan}"][data-col="${playbackPosition}"]`);
+if (!cell) return;
+const note = cell.dataset.note;
+const presetVal = cell.dataset.preset;
+const hasPreset = (presetVal !== '' && presetVal !== undefined);
+const isStop = (note === 'STOP');
+const isSustain = (note === 'SUSTAIN');
+
+if ((note && !isSustain) || hasPreset) {
+if (activePresetMixes[chan]) stopPresetMix(chan);
+}
+
+if (isStop) {
+if (activePresetMixes[chan]) stopPresetMix(chan);
+return;
+}
+
+if (hasPreset) {
+const presetIdx = parseInt(presetVal);
+const p = presetsList[presetIdx];
+if (p) {
+const vol = Math.min(15, Math.floor((parseInt(cell.dataset.volume) || 15) * baseVol));
+startPresetMix(chan, { name: p.name, shape: p.shape, envFreq: p.envFreq, volume: vol, tone: p.tone, desc: p.desc });
+}
+return;
+}
+
+if (isSustain || !note) return;
+
+if (playbackPosition <= channelBusyUntil[chan]) return;
+let sustainCount = 0;
+for (let i = 1; i < steps; i++) {
+let nextCol = playbackPosition + i;
+if (nextCol >= steps) break;
+let nextCell = document.querySelector(`.cell[data-row="${chan}"][data-col="${nextCol}"]`);
+if (nextCell && nextCell.dataset.note === 'SUSTAIN') sustainCount++;
+else break;
+}
+if (sustainCount > 0) channelBusyUntil[chan] = playbackPosition + sustainCount;
+const period = getPeriodFromNote(note);
+if (!period) return;
+const vol = parseInt(cell.dataset.volume) || 0;
+const adjustedVol = Math.min(15, Math.floor(vol * baseVol));
+const pitch = parseInt(cell.dataset.pitch) || 0;
+playCellTone(period, adjustedVol, stepDur * (1 + sustainCount), pitch, false);
+});
+
+const noiseCell = document.querySelector('.cell[data-row="noise"][data-col="' + playbackPosition + '"]');
+if (noiseCell) {
+const noiseNote = noiseCell.dataset.note;
+if (noiseNote === 'noise' && playbackPosition > channelBusyUntil.noise) {
+let noiseSustainCount = 0;
+for (let i = 1; i < steps; i++) {
+let nextCol = playbackPosition + i;
+if (nextCol >= steps) break;
+let nextCell = document.querySelector(`.cell[data-row="noise"][data-col="${nextCol}"]`);
+if (nextCell && nextCell.dataset.note === 'SUSTAIN') noiseSustainCount++;
+else break;
+}
+if (noiseSustainCount > 0) channelBusyUntil.noise = playbackPosition + noiseSustainCount;
+const vol = parseInt(noiseCell.dataset.volume) || 15;
+const noiseFreq = parseInt(noiseCell.dataset.noiseFreq) || 16;
+const adjustedVol = Math.min(15, Math.floor(vol * baseVol));
+playCellNoise(noiseFreq, adjustedVol, stepDur * (1 + noiseSustainCount));
+}
+}
+}
+
+function scheduleNextStep() {
+if (!isPlaying) return; if (bpm === 0) return;
+playCurrentStep();
+const interval = 60000 / bpm;
+playTimeout = setTimeout(function() {
+if (!isPlaying) return;
+playbackPosition++;
+if (playbackPosition >= steps) {
+if (isLooping) {
+playbackPosition = 0;
+channelBusyUntil = { A: -1, B: -1, C: -1, noise: -1 };
+stopAllPresetMixes();
+} else {
+isPlaying = false;
+document.getElementById('playbackSlider').style.display = 'none';
+highlightColumn(-1);
+return;
+}
+}
+updateSliderPosition(); highlightColumn(playbackPosition);
+scheduleNextStep();
+}, interval);
+}
+
+function advanceSlider() { playbackPosition++; if (playbackPosition >= steps) playbackPosition = 0; updateSliderPosition(); highlightColumn(playbackPosition); }
+
+function insertNoteAtCurrentPosition(note) {
+const cell = document.querySelector(`.cell[data-row="${currentRow}"][data-col="${playbackPosition}"]`);
+if (!cell) return;
+saveState();
+if (note === 'SUSTAIN') { cell.textContent = '▬'; cell.className = 'cell sustain'; cell.dataset.note = 'SUSTAIN'; cell.dataset.preset = ''; cell.dataset.volume = '15'; cell.dataset.pitch = '0'; cell.dataset.noiseFreq = '16'; cell.style.opacity = '1'; return; }
+if (note === 'STOP') { cell.textContent = '⏹'; cell.className = 'cell stop'; cell.dataset.note = 'STOP'; cell.dataset.preset = ''; cell.dataset.volume = '15'; cell.dataset.pitch = '0'; cell.dataset.noiseFreq = '16'; cell.style.opacity = '1'; return; }
+const baseNote = note.replace(/\d+/, '');
+cell.textContent = note; cell.className = 'cell note-' + baseNote;
+cell.dataset.note = note; cell.dataset.preset = ''; cell.dataset.volume = '15'; cell.dataset.pitch = '0'; cell.dataset.noiseFreq = '16'; cell.style.opacity = '1';
+const indicator = document.createElement('span');
+indicator.className = 'vol-indicator'; indicator.textContent = '15';
+cell.appendChild(indicator);
+}
+
+function renderPresetsTable() {
+const tbody = document.getElementById('presetsTableBody'); tbody.innerHTML = '';
+for (let i = 0; i < 100; i++) {
+const p = presetsList[i]; const tr = document.createElement('tr');
+if (i === selectedPresetIndex) tr.classList.add('selected');
+if (p) { tr.innerHTML = `<td>${i}</td><td>${p.name}</td><td>${p.shape}</td><td>0x${p.envFreq.toString(16).toUpperCase().padStart(4, '0')}</td><td>${p.volume}</td><td>${p.tone || '-'}</td><td>${p.desc || '-'}</td>`; }
+else { tr.innerHTML = `<td>${i}</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td>`; }
+tr.addEventListener('click', function(e) {
+if (!p) return;
+selectedPresetIndex = i; selectedPreset = i; selectedNote = null;
+document.querySelectorAll('.note').forEach(n => n.classList.remove('selected'));
+renderPresetsTable();
+});
+tbody.appendChild(tr);
+}
+}
+
+function openPresetEditor(idx) {
+const p = presetsList[idx]; if (!p) return; editingPresetIndex = idx;
+document.getElementById('editName').value = p.name; document.getElementById('editShape').value = p.shape; document.getElementById('editShapeValue').textContent = p.shape;
+document.getElementById('editEnvFreq').value = p.envFreq; document.getElementById('editEnvFreqValue').textContent = '0x' + p.envFreq.toString(16).toUpperCase().padStart(4, '0');
+document.getElementById('editVolume').value = p.volume; document.getElementById('editVolumeValue').textContent = p.volume;
+document.getElementById('editToneDisplay').textContent = p.tone || 'A4'; document.getElementById('editDesc').value = p.desc || '';
+renderToneSelector(p.tone || 'A4'); document.getElementById('presetEditorModal').style.display = 'block';
+}
+
+function renderToneSelector(selectedTone) {
+const container = document.getElementById('toneSelector'); container.innerHTML = '';
+const noteColors = { 'C': '#ff4444', 'Cs': '#ff8844', 'D': '#ffcc44', 'Ds': '#ccff44', 'E': '#44ff44', 'F': '#44ffcc', 'Fs': '#44ccff', 'G': '#4488ff', 'Gs': '#8844ff', 'A': '#cc44ff', 'As': '#ff44cc', 'B': '#ff4488' };
+tonesList.forEach(tone => {
+const btn = document.createElement('div'); btn.className = 'tone-btn'; if (tone === selectedTone) btn.classList.add('selected');
+const baseNote = tone.replace(/\d+/, ''); btn.style.background = noteColors[baseNote] || '#222'; btn.textContent = tone;
+btn.addEventListener('click', function() { document.querySelectorAll('.tone-btn').forEach(b => b.classList.remove('selected')); this.classList.add('selected'); document.getElementById('editToneDisplay').textContent = tone; });
+container.appendChild(btn);
+});
+}
+
+function getPresetFromEditor() {
+return {
+name: document.getElementById('editName').value || 'Preset',
+shape: parseInt(document.getElementById('editShape').value) || 0,
+envFreq: parseInt(document.getElementById('editEnvFreq').value) || 0x8000,
+volume: parseInt(document.getElementById('editVolume').value) || 15,
+tone: document.getElementById('editToneDisplay').textContent || 'A4',
+desc: document.getElementById('editDesc').value || ''
+};
+}
+
+function previewPresetFromEditor() {
+const preset = getPresetFromEditor();
+if (isMixPlaying) stopMix();
+startMix(preset);
+}
+
+function buildSongData() {
+const songData = {
+version: 1, name: document.getElementById('songName').value || 'untitled',
+bpm: bpm, steps: steps, grid: { A: [], B: [], C: [], noise: [] }, presets: presetsList
+};
+['A', 'B', 'C', 'noise'].forEach(row => {
+for (let col = 0; col < steps; col++) {
+const cell = document.querySelector(`.cell[data-row="${row}"][data-col="${col}"]`);
+if (!cell) continue;
+const note = cell.dataset.note; const preset = cell.dataset.preset;
+const volume = parseInt(cell.dataset.volume) || 15;
+const pitch = parseInt(cell.dataset.pitch) || 0;
+const noiseFreq = parseInt(cell.dataset.noiseFreq) || 16;
+const hasNote = (note && note !== '');
+const hasPreset = (preset !== '' && preset !== undefined);
+if (hasNote || hasPreset) {
+const cellData = { col: col, volume: volume };
+if (hasNote) cellData.note = note;
+if (hasPreset) cellData.preset = parseInt(preset);
+if (pitch !== 0) cellData.pitch = pitch;
+if (noiseFreq !== 16) cellData.noiseFreq = noiseFreq;
+songData.grid[row].push(cellData);
+}
+}
+});
+return songData;
+}
+
+function exportSong() {
+const songData = buildSongData();
+stahniSoubor(JSON.stringify(songData, null, 2), (songData.name || 'song') + '.json');
+alert('Skladba exportována: ' + (songData.name || 'song') + '.json');
+}
+
+function exportH() {
+const songData = buildSongData();
+const hContent = convertToH(songData);
+const name = songData.name ? songData.name.replace(/[^a-zA-Z0-9_]/g, "") : "song";
+stahniSoubor(hContent, name + '.h');
+alert('Export .h úspěšný! SPEED=' + Math.round(3000 / bpm) + ' pro BPM=' + bpm);
+}
+
+function exportConverter() { stahniSoubor(getConverterHTML(), 'prevodnik.html'); alert('Převodník exportován: prevodnik.html'); }
+function exportMain() {
+const name = document.getElementById('songName').value || 'untitled';
+const safeName = name.replace(/[^a-zA-Z0-9_]/g, "");
+stahniSoubor(getMainC(safeName), 'main.c'); alert('main.c exportován');
+}
+function exportPlayer() { stahniSoubor(getPlayerH(), 'player.h'); alert('player.h exportován'); }
+
+function importSong(file) {
+const reader = new FileReader();
+reader.onload = function(evt) {
+try {
+const songData = JSON.parse(evt.target.result);
+if (songData.version !== 1) { alert('Nepodporovaná verze formátu!'); return; }
+isPlaying = false; isRecording = false;
+if (playTimeout) { clearTimeout(playTimeout); playTimeout = null; }
+stopAllPresetMixes();
+document.getElementById('songName').value = songData.name || 'untitled';
+bpm = songData.bpm || 120; steps = songData.steps || 16;
+document.getElementById('bpmSlider').value = bpm; document.getElementById('bpmValue').textContent = bpm;
+document.getElementById('stepsInput').value = steps;
+if (songData.presets && songData.presets.length) {
+presetsList = songData.presets.map(p => ({
+name: p.name || '', shape: p.shape || 0, envFreq: p.envFreq || 0x8000,
+volume: (p.volume !== undefined) ? p.volume : 15, tone: p.tone || 'A4', desc: p.desc || ''
+}));
+}
+initGrid();
+document.querySelectorAll('.cell').forEach(cell => {
+cell.textContent = ''; cell.className = 'cell';
+cell.dataset.note = ''; cell.dataset.preset = '';
+cell.dataset.volume = '15'; cell.dataset.pitch = '0'; cell.dataset.noiseFreq = '16'; cell.style.opacity = '1';
+});
+['A', 'B', 'C', 'noise'].forEach(row => {
+if (!songData.grid[row]) return;
+songData.grid[row].forEach(cellData => {
+const cell = document.querySelector(`.cell[data-row="${row}"][data-col="${cellData.col}"]`);
+if (!cell) return;
+if (cellData.note) {
+cell.dataset.note = cellData.note;
+if (cellData.note === 'SUSTAIN') { cell.textContent = '▬'; cell.className = 'cell sustain'; }
+else if (cellData.note === 'STOP') { cell.textContent = '⏹'; cell.className = 'cell stop'; }
+else if (cellData.note === 'noise') {
+cell.textContent = 'N'; cell.className = 'cell noise';
+let nfEl = cell.querySelector('.nf-text');
+if (!nfEl) { nfEl = document.createElement('span'); nfEl.className = 'nf-text'; nfEl.style.cssText = 'position:absolute;top:1px;left:2px;font-size:8px;color:#ffaa00;pointer-events:none;'; cell.appendChild(nfEl); }
+nfEl.textContent = 'N' + (cellData.noiseFreq || 16);
+} else {
+const baseNote = cellData.note.replace(/\d+/, '');
+cell.textContent = cellData.note; cell.className = 'cell note-' + baseNote;
+}
+}
+if (cellData.preset !== null && cellData.preset !== undefined) {
+cell.dataset.preset = String(cellData.preset);
+cell.textContent = `P${cellData.preset}`; cell.className = 'cell preset'; cell.dataset.note = '';
+}
+cell.dataset.volume = String(cellData.volume || 15);
+cell.style.opacity = ((cellData.volume || 15) / 15) * 0.9 + 0.1;
+cell.dataset.pitch = String(cellData.pitch || 0);
+if (cellData.pitch && cellData.pitch !== 0) {
+let pitchEl = cell.querySelector('.pitch-text');
+if (!pitchEl) { pitchEl = document.createElement('span'); pitchEl.className = 'pitch-text'; pitchEl.style.cssText = 'position:absolute;top:1px;left:2px;font-size:8px;color:#ff00ff;pointer-events:none;'; cell.appendChild(pitchEl); }
+pitchEl.textContent = (cellData.pitch > 0 ? '+' : '') + cellData.pitch;
+}
+cell.dataset.noiseFreq = String(cellData.noiseFreq || 16);
+if (cellData.note && cellData.note !== 'SUSTAIN' && cellData.note !== 'STOP' && cellData.note !== 'noise' && (cellData.preset === null || cellData.preset === undefined)) {
+let indicator = cell.querySelector('.vol-indicator');
+if (!indicator) { indicator = document.createElement('span'); indicator.className = 'vol-indicator'; cell.appendChild(indicator); }
+indicator.textContent = cellData.volume || 15;
+}
+});
+});
+playbackPosition = 0;
+channelBusyUntil = { A: -1, B: -1, C: -1, noise: -1 };
+updateSliderPosition(); highlightColumn(playbackPosition);
+alert('Skladba importována: ' + file.name);
+} catch (err) { alert('Chyba při importu: ' + err.message); }
+};
+reader.readAsText(file);
+}
+
+document.getElementById('togglePiano').addEventListener('click', function() { document.getElementById('piano').classList.toggle('hidden'); });
+document.getElementById('bpmSlider').addEventListener('input', function() { bpm = parseInt(this.value); document.getElementById('bpmValue').textContent = bpm; });
+document.getElementById('masterVolSlider').addEventListener('input', function() { masterVolume = parseInt(this.value); document.getElementById('masterVolValue').textContent = masterVolume; });
+document.getElementById('loopBtn').addEventListener('click', function() { isLooping = !isLooping; this.classList.toggle('active-toggle', isLooping); this.textContent = isLooping ? '🔁 Loop' : '➡ One Shot'; });
+document.getElementById('undoBtn').addEventListener('click', undo);
+document.getElementById('redoBtn').addEventListener('click', redo);
+document.getElementById('applySteps').addEventListener('click', function() { steps = parseInt(document.getElementById('stepsInput').value); initGrid(); });
+document.getElementById('recordBtn').addEventListener('click', function() {
+isRecording = !isRecording; isPlaying = false;
+this.classList.toggle('record-active'); this.textContent = isRecording ? '⏺ Stop Record' : '⏺ Record';
+const channelSelector = document.getElementById('channelSelector');
+if (isRecording) { playbackPosition = 0; document.getElementById('playbackSlider').style.display = 'block'; updateSliderPosition(); highlightColumn(playbackPosition); channelSelector.classList.add('visible'); }
+else { document.getElementById('playbackSlider').style.display = 'none'; channelSelector.classList.remove('visible'); highlightColumn(-1); }
+});
+document.querySelectorAll('.channel-btn').forEach(function(btn) { btn.addEventListener('click', function() { document.querySelectorAll('.channel-btn').forEach(b => b.classList.remove('active')); this.classList.add('active'); currentRow = this.dataset.channel; }); });
+document.getElementById('playBtn').addEventListener('click', function() {
+if (isPlaying) return; if (bpm === 0) return;
+ensureAudioCtx();
+isPlaying = true; isRecording = false;
+channelBusyUntil = { A: -1, B: -1, C: -1, noise: -1 };
+stopAllPresetMixes();
+document.getElementById('recordBtn').classList.remove('record-active'); document.getElementById('recordBtn').textContent = '⏺ Record';
+document.getElementById('channelSelector').classList.remove('visible');
+playbackPosition = 0; document.getElementById('playbackSlider').style.display = 'block'; updateSliderPosition(); highlightColumn(playbackPosition);
+scheduleNextStep();
+});
+document.getElementById('stopBtn').addEventListener('click', function() {
+isPlaying = false; isRecording = false;
+channelBusyUntil = { A: -1, B: -1, C: -1, noise: -1 };
+stopAllPresetMixes();
+document.getElementById('recordBtn').classList.remove('record-active'); document.getElementById('recordBtn').textContent = '⏺ Record';
+document.getElementById('playbackSlider').style.display = 'none'; document.getElementById('channelSelector').classList.remove('visible'); highlightColumn(-1);
+if (playTimeout) { clearTimeout(playTimeout); playTimeout = null; }
+stopMix();
+});
+document.getElementById('clearBtn').addEventListener('click', function() { if (confirm('Opravdu vymazat celou skladbu?')) { saveState(); stopAllPresetMixes(); document.querySelectorAll('.cell').forEach(function(cell) { cell.textContent = ''; cell.className = 'cell'; cell.dataset.note = ''; cell.dataset.preset = ''; cell.dataset.volume = '15'; cell.dataset.pitch = '0'; cell.dataset.noiseFreq = '16'; cell.style.opacity = '1'; }); } });
+document.getElementById('presetsBtn').addEventListener('click', function() { document.getElementById('presetsModal').style.display = 'block'; renderPresetsTable(); });
+document.getElementById('closePresetsModal').addEventListener('click', function() { stopMix(); document.getElementById('presetsModal').style.display = 'none'; });
+document.getElementById('addPresetBtn').addEventListener('click', function() { if (presetsList.length >= 100) { alert('Maximum 100 presetů!'); return; } const name = prompt('Název presetu:'); if (!name) return; presetsList.push({ name: name, shape: 8, envFreq: 0x8000, volume: 15, tone: 'A4', desc: 'Nový preset' }); selectedPresetIndex = presetsList.length - 1; renderPresetsTable(); openPresetEditor(selectedPresetIndex); });
+document.getElementById('editPresetBtn').addEventListener('click', function() { if (selectedPresetIndex < 0 || !presetsList[selectedPresetIndex]) { alert('Nejprve vyber preset!'); return; } openPresetEditor(selectedPresetIndex); });
+document.getElementById('editShape').addEventListener('input', function() { document.getElementById('editShapeValue').textContent = this.value; previewPresetFromEditor(); });
+document.getElementById('editEnvFreq').addEventListener('input', function() { const v = parseInt(this.value); document.getElementById('editEnvFreqValue').textContent = '0x' + v.toString(16).toUpperCase().padStart(4, '0'); previewPresetFromEditor(); });
+document.getElementById('editVolume').addEventListener('input', function() { document.getElementById('editVolumeValue').textContent = this.value; previewPresetFromEditor(); });
+document.getElementById('savePresetBtn').addEventListener('click', function() { if (editingPresetIndex < 0) return; presetsList[editingPresetIndex] = getPresetFromEditor(); document.getElementById('presetEditorModal').style.display = 'none'; stopMix(); renderPresetsTable(); });
+document.getElementById('cancelPresetBtn').addEventListener('click', function() { document.getElementById('presetEditorModal').style.display = 'none'; stopMix(); });
+document.getElementById('closePresetEditor').addEventListener('click', function() { document.getElementById('presetEditorModal').style.display = 'none'; stopMix(); });
+document.getElementById('previewPresetBtn').addEventListener('click', function() { previewPresetFromEditor(); });
+document.getElementById('deletePresetBtn').addEventListener('click', function() { if (selectedPresetIndex < 0 || !presetsList[selectedPresetIndex]) { alert('Nejprve vyber preset!'); return; } if (confirm('Opravdu smazat vybraný preset?')) { presetsList.splice(selectedPresetIndex, 1); selectedPresetIndex = -1; selectedPreset = null; renderPresetsTable(); } });
+document.getElementById('playPresetBtn').addEventListener('click', function() {
+if (selectedPresetIndex < 0 || !presetsList[selectedPresetIndex]) { alert('Nejprve vyber preset!'); return; }
+if (isMixPlaying) { stopMix(); } else { startMix(presetsList[selectedPresetIndex]); }
+});
+document.getElementById('exportSongBtn').addEventListener('click', exportSong);
+document.getElementById('exportHBtn').addEventListener('click', exportH);
+document.getElementById('exportPlayerBtn').addEventListener('click', exportPlayer);
+document.getElementById('exportMainBtn').addEventListener('click', exportMain);
+document.getElementById('exportConverterBtn').addEventListener('click', exportConverter);
+document.getElementById('importSongBtn').addEventListener('click', function() { document.getElementById('importSongFile').click(); });
+document.getElementById('importSongFile').addEventListener('change', function(e) { const file = e.target.files[0]; if (file) { importSong(file); this.value = ''; } });
+document.getElementById('exportPresetsBtn').addEventListener('click', function() { stahniSoubor(JSON.stringify(presetsList, null, 2), 'presets.json'); });
+document.getElementById('importPresetsBtn').addEventListener('click', function() { document.getElementById('importPresetsFile').click(); });
+document.getElementById('importPresetsFile').addEventListener('change', function(e) { const file = e.target.files[0]; if (!file) return; const reader = new FileReader(); reader.onload = function(evt) { try { const data = JSON.parse(evt.target.result); if (Array.isArray(data)) { presetsList = data.map(p => ({ name: p.name || '', shape: p.shape || 0, envFreq: p.envFreq || 0, volume: (p.volume !== undefined) ? p.volume : 15, tone: p.tone || 'A4', desc: p.desc || '' })); selectedPresetIndex = -1; renderPresetsTable(); alert('Import presetů úspěšný!'); } } catch (err) { alert('Chyba při importu: ' + err.message); } }; reader.readAsText(file); this.value = ''; });
+document.querySelectorAll('.note').forEach(function(note) {
+note.addEventListener('click', function() {
+document.querySelectorAll('.note').forEach(n => n.classList.remove('selected'));
+this.classList.add('selected');
+selectedNote = this.dataset.note; selectedPreset = null;
+const period = getPeriodFromNote(selectedNote);
+if (period) playCellTone(period, 15, 0.3, 0, false);
+});
+});
+document.querySelectorAll('.white-key, .black-key').forEach(function(key) {
+key.addEventListener('click', function() {
+this.classList.add('pressed');
+setTimeout(() => { this.classList.remove('pressed'); }, 150);
+selectedNote = this.dataset.note; selectedPreset = null;
+document.querySelectorAll('.note').forEach(n => n.classList.remove('selected'));
+const baseNote = this.dataset.note.replace(/\d+/, '');
+const noteEl = document.querySelector(`.note[data-note="${baseNote}"]`);
+if (noteEl) noteEl.classList.add('selected');
+const period = getPeriodFromNote(selectedNote);
+playCellTone(period, 15, 0.2, 0, false);
+if (isRecording) { insertNoteAtCurrentPosition(selectedNote); advanceSlider(); }
+});
+});
+document.getElementById('emptyKey').addEventListener('click', function() { this.classList.add('pressed'); setTimeout(() => { this.classList.remove('pressed'); }, 150); document.querySelectorAll('.note').forEach(n => n.classList.remove('selected')); selectedNote = null; selectedPreset = null; if (isRecording) advanceSlider(); });
+window.addEventListener('click', function(e) {
+if (e.target === document.getElementById('presetsModal')) { stopMix(); document.getElementById('presetsModal').style.display = 'none'; }
+if (e.target === document.getElementById('presetEditorModal')) { stopMix(); document.getElementById('presetEditorModal').style.display = 'none'; }
+});
+initGrid();
+</script>
+</body>
+</html>
